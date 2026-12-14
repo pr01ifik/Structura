@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-latest
+            archive: tar.gz
+            binary: structura
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+            archive: zip
+            binary: structura.exe
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+            archive: tar.gz
+            binary: structura
+          - target: x86_64-apple-darwin
+            runner: macos-latest
+            archive: tar.gz
+            binary: structura
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux system dependencies (eframe / rfd)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxkbcommon-dev libgtk-3-dev libxcb-render0-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev libssl-dev \
+            libwayland-dev libxkbcommon-x11-dev pkg-config
+
+      - name: Install Rust toolchain (${{ matrix.target }})
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build structura GUI
+        run: cargo build --release -p structura-app --target ${{ matrix.target }}
+
+      - name: Package (Unix)
+        if: matrix.archive == 'tar.gz'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/${{ matrix.target }}/release/${{ matrix.binary }} dist/
+          cp LICENSE-MIT LICENSE-APACHE README.md dist/
+          tar -czf structura-${{ github.ref_name }}-${{ matrix.target }}.tar.gz -C dist .
+
+      - name: Package (Windows)
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/${{ matrix.binary }}" dist/
+          Copy-Item LICENSE-MIT, LICENSE-APACHE, README.md dist/
+          Compress-Archive -Path dist/* -DestinationPath "structura-${{ github.ref_name }}-${{ matrix.target }}.zip"
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          files: structura-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.archive }}

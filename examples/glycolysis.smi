@@ -1,0 +1,10 @@
+# Intermediaires de la glycolyse (phase preparatoire), format "SMILES nom"
+# Les lignes commencant par # sont ignorees.
+C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O)O)O)O)O D-glucose
+OCC1OC(OP(=O)(O)O)C(O)C(O)C1O glucose-1-phosphate
+C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O)O)O)O)OP(=O)(O)O glucose-6-phosphate
+OCC1(O)OC(CO)C(O)C1O D-fructose
+OCC1(O)OC(COP(=O)(O)O)C(O)C1O fructose-6-phosphate
+OP(=O)(O)OCC1(O)OC(COP(=O)(O)O)C(O)C1O fructose-1,6-bisphosphate
+OCC(=O)COP(=O)(O)O dihydroxyacetone-phosphate
+O=CC(O)COP(=O)(O)O glyceraldehyde-3-phosphate

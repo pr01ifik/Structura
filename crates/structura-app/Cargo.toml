@@ -1,0 +1,20 @@
+[package]
+name = "structura-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "structura"
+path = "src/main.rs"
+
+[dependencies]
+structura-core.workspace = true
+structura-sim.workspace = true
+structura-lang.workspace = true
+eframe = { workspace = true, features = ["persistence"] }
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+egui_plot = "0.39"
+egui = "0.38"

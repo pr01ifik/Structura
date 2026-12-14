@@ -1,0 +1,13 @@
+[package]
+name = "structura-lang"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+structura-core.workspace = true
+structura-sim.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+quick-xml.workspace = true
+rand.workspace = true
