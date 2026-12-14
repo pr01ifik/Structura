@@ -11,6 +11,7 @@ pub mod interactions;
 pub mod montecarlo;
 pub mod properties;
 pub mod reactions;
+pub mod ruleset;
 pub mod smiles_lite;
 
 pub use env::Environment;
@@ -18,7 +19,7 @@ pub use groups::{canonical_key, detect_groups, FunctionalGroup, GroupKind};
 pub use interactions::{analyze_pair, intramolecular, Interaction, InteractionKind, InteractionReport};
 pub use montecarlo::{simulate, Species, SimConfig, SimResult};
 pub use properties::Descriptors;
-pub use reactions::{builtin_rules, predict, rule_description, rule_name, ReactionOutcome, ReactionRule};
+pub use reactions::{builtin_rules, predict, predict_with, rule_description, rule_name, ReactionOutcome, ReactionRule};
 
 /// Gas constant, kJ/(mol·K).
 pub const R_KJ: f64 = 0.008_314_462_618;
@@ -26,3 +27,4 @@ pub const R_KJ: f64 = 0.008_314_462_618;
 pub const K_B: f64 = 1.380_649e-23;
 /// Planck constant, J·s.
 pub const H_PLANCK: f64 = 6.626_070_15e-34;
+pub use ruleset::{RuleError, RuleSet};

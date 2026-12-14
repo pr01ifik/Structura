@@ -1,0 +1,22 @@
+{
+ "molecules": [
+  {
+   "molecule_chembl_id": "CHEMBL113",
+   "pref_name": "CAFFEINE",
+   "molecule_structures": {
+    "canonical_smiles": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+    "standard_inchi_key": "RYYVLZVUVIJVGH-UHFFFAOYSA-N"
+   },
+   "molecule_properties": {
+    "full_molformula": "C8H10N4O2",
+    "full_mwt": "194.19"
+   }
+  },
+  {
+   "molecule_chembl_id": "CHEMBL1",
+   "pref_name": null,
+   "molecule_structures": null,
+   "molecule_properties": null
+  }
+ ]
+}

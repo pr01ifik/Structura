@@ -158,6 +158,7 @@ fn build(raw: RawMol, pos: usize) -> Result<Molecule, FormatError> {
     if m.bonds.iter().any(|b| b.order == BondOrder::Aromatic) {
         kekulize(&mut m);
     }
+    crate::rings::perceive_aromaticity(&mut m);
     Ok(m)
 }
 

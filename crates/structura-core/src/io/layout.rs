@@ -311,6 +311,275 @@ impl<'a> Layout<'a> {
     }
 }
 
+
+// ------------------------------------------------------------ refinement
+
+const CLASH: f64 = 1.1;
+
+struct Refiner<'a> {
+    m: &'a Molecule,
+    adj: &'a [Vec<(usize, usize)>],
+    nbrs: Vec<Vec<usize>>,
+    rings: &'a [Vec<usize>],
+    comp: &'a [usize],
+}
+
+fn pen(d: f64) -> f64 {
+    if d < CLASH {
+        let x = CLASH - d;
+        x * x + if d < 0.6 { 5.0 } else { 0.0 }
+    } else {
+        0.0
+    }
+}
+
+impl<'a> Refiner<'a> {
+    fn bonded(&self, i: usize, j: usize) -> bool {
+        self.nbrs[i].binary_search(&j).is_ok()
+    }
+
+    fn stretch(&self, pos: &[Vec2]) -> f64 {
+        let mut s = 0.0;
+        for &a in self.comp {
+            for &(b, _) in &self.adj[a] {
+                if a < b {
+                    let d = pos[a].sub(pos[b]).len();
+                    if !(1.2..=1.8).contains(&d) {
+                        s += 1.0 + (d - 1.5).abs();
+                    }
+                }
+            }
+        }
+        s
+    }
+
+    fn total(&self, pos: &[Vec2]) -> f64 {
+        let mut t = 0.0;
+        for (x, &i) in self.comp.iter().enumerate() {
+            for &j in &self.comp[x + 1..] {
+                if !self.bonded(i, j) {
+                    t += pen(pos[i].sub(pos[j]).len());
+                }
+            }
+        }
+        t + self.stretch(pos)
+    }
+
+    fn clashing_atoms(&self, pos: &[Vec2]) -> Vec<bool> {
+        let mut c = vec![false; pos.len()];
+        for (x, &i) in self.comp.iter().enumerate() {
+            for &j in &self.comp[x + 1..] {
+                if !self.bonded(i, j) && pos[i].sub(pos[j]).len() < CLASH {
+                    c[i] = true;
+                    c[j] = true;
+                }
+            }
+        }
+        c
+    }
+
+    /// Branch flips / rotations around single non-ring bonds.
+    fn flips(&self, pos: &mut [Vec2], ring_bond: &[bool]) {
+        let n = pos.len();
+        let mut budget: i64 = 60_000_000;
+        for _pass in 0..12 {
+            let clash = self.clashing_atoms(pos);
+            if !clash.iter().any(|&c| c) {
+                return;
+            }
+            let mut improved = false;
+            for &a0 in self.comp {
+                for &(b0, bi) in &self.adj[a0] {
+                    if ring_bond[bi] || self.m.bonds[bi].order != BondOrder::Single || budget < 0 {
+                        continue;
+                    }
+                    // side of b0 (not crossing the bond)
+                    let mut side = vec![false; n];
+                    let mut list = vec![b0];
+                    side[b0] = true;
+                    let mut k = 0;
+                    while k < list.len() {
+                        let x = list[k];
+                        k += 1;
+                        for &(y, bj) in &self.adj[x] {
+                            if bj != bi && !side[y] {
+                                side[y] = true;
+                                list.push(y);
+                            }
+                        }
+                    }
+                    if side[a0] || list.len() * 2 > self.comp.len() + 1 && a0 > b0 {
+                        continue; // not a bridge, or handled from the other end
+                    }
+                    if !list.iter().any(|&x| clash[x]) || list.len() < 1 {
+                        continue;
+                    }
+                    let others: Vec<usize> = self.comp.iter().copied().filter(|&x| !side[x]).collect();
+                    let eval = |p: &[Vec2]| -> f64 {
+                        let mut t = 0.0;
+                        for &i in &list {
+                            for &j in &others {
+                                if !self.bonded(i, j) {
+                                    t += pen(p[i].sub(p[j]).len());
+                                }
+                            }
+                        }
+                        t
+                    };
+                    budget -= (list.len() * others.len() * 10) as i64;
+                    let base = eval(pos);
+                    if base <= 0.0 {
+                        continue;
+                    }
+                    let pivot = pos[a0];
+                    let axis = pos[b0].sub(pivot);
+                    let ax = angle_of(axis);
+                    let mut best: Option<(f64, Vec<Vec2>)> = None;
+                    let mut cand: Vec<Vec<Vec2>> = Vec::new();
+                    // mirror across the bond axis
+                    let mut mir = pos.to_vec();
+                    for &x in &list {
+                        let r = pos[x].sub(pivot);
+                        let a = angle_of(r);
+                        let l = r.len();
+                        let na = 2.0 * ax - a;
+                        mir[x] = pivot.add(Vec2::new(l * na.cos(), l * na.sin()));
+                    }
+                    cand.push(mir);
+                    for deg in [-120.0f64, 120.0, -60.0, 60.0, 180.0, -30.0, 30.0] {
+                        let t = deg.to_radians();
+                        let mut rot = pos.to_vec();
+                        for &x in &list {
+                            let r = pos[x].sub(pivot);
+                            rot[x] = pivot.add(Vec2::new(r.x * t.cos() - r.y * t.sin(), r.x * t.sin() + r.y * t.cos()));
+                        }
+                        cand.push(rot);
+                    }
+                    for c in cand {
+                        let sc = eval(&c);
+                        if sc < base - 1e-9 && best.as_ref().map_or(true, |(b, _)| sc < *b) {
+                            best = Some((sc, c));
+                        }
+                    }
+                    if let Some((_, c)) = best {
+                        pos.copy_from_slice(&c);
+                        improved = true;
+                    }
+                }
+            }
+            if !improved || budget < 0 {
+                return;
+            }
+        }
+    }
+
+    /// Spring / repulsion relaxation; keeps the best state seen.
+    fn relax(&self, pos: &mut [Vec2]) {
+        let nc = self.comp.len();
+        if nc < 3 {
+            return;
+        }
+        // rest distances
+        let mut springs: Vec<(usize, usize, f64, f64)> = Vec::new();
+        for &a in self.comp {
+            for &(b, _) in &self.adj[a] {
+                if a < b {
+                    springs.push((a, b, BOND, 1.0));
+                }
+            }
+        }
+        let mut in_ring_pair: std::collections::BTreeSet<(usize, usize)> = Default::default();
+        for r in self.rings {
+            if !r.iter().any(|a| self.comp.binary_search(a).is_ok()) {
+                continue;
+            }
+            let k = r.len();
+            for i in 0..k {
+                for j in (i + 1)..k {
+                    let sep = (j - i).min(k - (j - i));
+                    let d = 2.0 * poly_radius(k) * (PI * sep as f64 / k as f64).sin();
+                    let key = (r[i].min(r[j]), r[i].max(r[j]));
+                    if sep >= 2 && in_ring_pair.insert(key) {
+                        springs.push((key.0, key.1, d, 0.6));
+                    }
+                }
+            }
+        }
+        for &v in self.comp {
+            let deg = self.nbrs[v].len();
+            if deg < 2 {
+                continue;
+            }
+            let theta = if deg == 2 {
+                if self.adj[v].iter().any(|&(_, b)| self.m.bonds[b].order == BondOrder::Triple) {
+                    PI
+                } else {
+                    2.0 * PI / 3.0
+                }
+            } else {
+                (2.0 * PI / deg as f64).max(PI / 2.0).min(2.0 * PI / 3.0)
+            };
+            let d = 2.0 * BOND * (theta / 2.0).sin();
+            let nb = &self.nbrs[v];
+            for i in 0..nb.len() {
+                for j in (i + 1)..nb.len() {
+                    let key = (nb[i].min(nb[j]), nb[i].max(nb[j]));
+                    if !in_ring_pair.contains(&key) && !self.bonded(nb[i], nb[j]) {
+                        springs.push((key.0, key.1, d, 0.25));
+                    }
+                }
+            }
+        }
+        let iters = (30_000_000 / (nc * nc)).clamp(20, 300);
+        let mut best = pos.to_vec();
+        let mut best_score = self.total(pos);
+        let mut f = vec![Vec2::default(); pos.len()];
+        for _ in 0..iters {
+            for &a in self.comp {
+                f[a] = Vec2::default();
+            }
+            for &(a, b, rest, k) in &springs {
+                let d = pos[b].sub(pos[a]);
+                let l = d.len().max(1e-6);
+                let mag = k * (l - rest) / l;
+                let fv = d.scale(mag);
+                f[a] = f[a].add(fv);
+                f[b] = f[b].sub(fv);
+            }
+            for (x, &i) in self.comp.iter().enumerate() {
+                for &j in &self.comp[x + 1..] {
+                    let d = pos[j].sub(pos[i]);
+                    let l = d.len();
+                    if l < 2.2 && !self.bonded(i, j) {
+                        let dir = if l < 1e-6 { Vec2::new(1e-3 * ((i + j) % 7) as f64 + 1e-3, 1e-3) } else { d };
+                        let ll = dir.len();
+                        let fv = dir.scale(0.4 * (2.2 - l) / ll);
+                        f[i] = f[i].sub(fv);
+                        f[j] = f[j].add(fv);
+                    }
+                }
+            }
+            for &a in self.comp {
+                let mut s = f[a].scale(0.25);
+                let l = s.len();
+                if l > 0.25 {
+                    s = s.scale(0.25 / l);
+                }
+                pos[a] = pos[a].add(s);
+            }
+            let sc = self.total(pos);
+            if sc < best_score {
+                best_score = sc;
+                best.copy_from_slice(pos);
+                if sc <= 0.0 {
+                    break;
+                }
+            }
+        }
+        pos.copy_from_slice(&best);
+    }
+}
+
 /// Assign readable 2D coordinates (bond length 1.5): regular polygons for rings,
 /// 120° zig-zag chains, components side by side. Y axis up.
 pub fn compute_2d_coords(m: &mut Molecule) {
@@ -402,6 +671,35 @@ pub fn compute_2d_coords(m: &mut Molecule) {
                 x += BOND;
             }
         }
+    }
+    // cleanup of residual clashes
+    let mut ring_bond = vec![false; lay.m.bonds.len()];
+    for r in &lay.rings {
+        for i in 0..r.len() {
+            if let Some(b) = lay.m.bond_between(r[i], r[(i + 1) % r.len()]) {
+                ring_bond[b] = true;
+            }
+        }
+    }
+    for comp in &comps {
+        let mut nbrs: Vec<Vec<usize>> = vec![Vec::new(); n];
+        for &a in comp {
+            nbrs[a] = lay.adj[a].iter().map(|&(u, _)| u).collect();
+            nbrs[a].sort_unstable();
+            nbrs[a].dedup();
+        }
+        let rf = Refiner { m: lay.m, adj: &lay.adj, nbrs, rings: &lay.rings, comp };
+        let mut pos = std::mem::take(&mut lay.pos);
+        if rf.total(&pos) > 0.0 {
+            rf.flips(&mut pos, &ring_bond);
+            if rf.total(&pos) > 0.0 {
+                rf.relax(&mut pos);
+                if rf.total(&pos) > 0.0 {
+                    rf.flips(&mut pos, &ring_bond);
+                }
+            }
+        }
+        lay.pos = pos;
     }
     // arrange components side by side
     let mut cursor = 0.0;

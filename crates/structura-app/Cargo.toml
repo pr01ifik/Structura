@@ -12,6 +12,7 @@ path = "src/main.rs"
 structura-core.workspace = true
 structura-sim.workspace = true
 structura-lang.workspace = true
+structura-net.workspace = true
 eframe = { workspace = true, features = ["persistence"] }
 rfd.workspace = true
 serde.workspace = true

@@ -294,10 +294,11 @@ impl StructuraApp {
 
     pub fn open_file_dialog(&mut self) {
         let picked = rfd::FileDialog::new()
-            .add_filter(crate::i18n::tr("Tous les formats"), &["structura", "mrv", "mol", "sdf", "smi", "smiles", "sp"])
+            .add_filter(crate::i18n::tr("Tous les formats"), &["structura", "mrv", "mol", "sdf", "smi", "smiles", "sp", "ant", "sbml", "xml"])
             .add_filter(crate::i18n::tr("Structures (MRV, MOL, SDF, SMILES)"), &["mrv", "mol", "sdf", "smi", "smiles"])
             .add_filter(crate::i18n::tr("Projet Structura"), &["structura"])
             .add_filter(crate::i18n::tr("Script Structura-Pipe"), &["sp"])
+            .add_filter(crate::i18n::tr("Réseau (Antimony, SBML)"), &["ant", "sbml", "xml"])
             .pick_files();
         if let Some(paths) = picked {
             for p in paths {
@@ -342,6 +343,8 @@ impl StructuraApp {
                 self.bottom_tab = BottomTab::Script;
                 self.toast(ToastKind::Ok, crate::i18n::trn("Script « {s} » chargé (Ctrl/Cmd+Entrée pour l'exécuter).", &[("s", stem.to_string())]));
             }
+            "ant" | "sbml" => self.load_network_text(ext, text),
+            "xml" if text.contains("<sbml") => self.load_network_text("sbml", text),
             _ => self.import_and_add(text, stem),
         }
     }

@@ -106,6 +106,41 @@ pub fn env_key(e: &Environment) -> u64 {
     h.finish()
 }
 
+/// Décimale localisée.
+fn loc_dec(s: String) -> String {
+    match crate::i18n::get() {
+        structura_core::Lang::En => s,
+        _ => s.replace('.', ","),
+    }
+}
+
+/// Concentration/constante : notation scientifique « 3.48 × 10³ » hors de [1e-3, 1e3[.
+pub fn fmt_kd(x: f64) -> String {
+    if x == 0.0 || !x.is_finite() {
+        return if x.is_finite() { "0".into() } else { "—".into() };
+    }
+    let a = x.abs();
+    if (1e-3..1e3).contains(&a) {
+        return loc_dec(format!("{x:.3}"));
+    }
+    let e = a.log10().floor() as i32;
+    let mut m = x / 10f64.powi(e);
+    let mut e = e;
+    if (m.abs() * 100.0).round() >= 1000.0 {
+        m /= 10.0;
+        e += 1;
+    }
+    const SUP: [char; 10] = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+    let mut ex = String::new();
+    if e < 0 {
+        ex.push('⁻');
+    }
+    for ch in e.abs().to_string().chars() {
+        ex.push(SUP[ch.to_digit(10).unwrap_or(0) as usize]);
+    }
+    loc_dec(format!("{m:.2} × 10{ex}"))
+}
+
 pub fn fmt_sci(x: f64) -> String {
     if x == 0.0 || !x.is_finite() {
         return if x.is_finite() { "0".into() } else { "—".into() };

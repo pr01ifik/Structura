@@ -255,3 +255,41 @@ fn minimize_and_writers() {
     assert!(x.starts_with("9\n"));
     assert!(write_pdb(&m).contains("CONECT"));
 }
+
+#[test]
+#[cfg_attr(debug_assertions, ignore = "slow in debug; run with --release")]
+fn catalog_embeds() {
+    let cat = structura_core::library::catalog();
+    let mut fails = Vec::new();
+    let t = std::time::Instant::now();
+    for e in cat {
+        let Some(mut m) = e.molecule() else { continue };
+        if !m.has_coords() {
+            compute_2d_coords(&mut m);
+        }
+        let r = std::panic::catch_unwind(|| embed_3d(&m, 7));
+        let Ok(md) = r else {
+            fails.push(format!("{}: panic", e.name));
+            continue;
+        };
+        let mut bad = !finite(&md);
+        if !bad {
+            for b in &md.bonds {
+                let d = dist(&md, b.a, b.b);
+                let id = ideal(md.atoms[b.a].z, md.atoms[b.b].z, b.order);
+                if (d - id).abs() / id >= 0.15 {
+                    bad = true;
+                    fails.push(format!("{}: bond {}-{} {d:.2} vs {id:.2}", e.name, b.a, b.b));
+                    break;
+                }
+            }
+        } else {
+            fails.push(format!("{}: non-finite", e.name));
+        }
+    }
+    println!("catalog: {} molecules, {} failures, {:?}", cat.len(), fails.len(), t.elapsed());
+    for f in &fails {
+        println!("  FAIL {f}");
+    }
+    assert!(fails.len() * 50 <= cat.len(), "too many failures: {}", fails.len());
+}

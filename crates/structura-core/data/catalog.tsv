@@ -1,0 +1,613 @@
+# Structura molecule catalog. Structures from PubChem (https://pubchem.ncbi.nlm.nih.gov), public domain data.
+# category	name	cid	formula	smiles
+sugars	D-glucose	5793	C6H12O6	C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O
+sugars	Alpha-D-glucose	79025	C6H12O6	C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O)O)O)O)O
+sugars	Beta-D-glucose	64689	C6H12O6	C([C@@H]1[C@H]([C@@H]([C@H]([C@@H](O1)O)O)O)O)O
+sugars	D-fructose	2723872	C6H12O6	C1[C@H]([C@H]([C@@H](C(O1)(CO)O)O)O)O
+sugars	D-galactose	6036	C6H12O6	C([C@@H]1[C@@H]([C@@H]([C@H](C(O1)O)O)O)O)O
+sugars	D-mannose	18950	C6H12O6	C([C@@H]1[C@H]([C@@H]([C@@H](C(O1)O)O)O)O)O
+sugars	D-ribose	10975657	C5H10O5	C1[C@H]([C@H]([C@H](C(O1)O)O)O)O
+sugars	2-deoxy-D-ribose	5460005	C5H10O4	C(C=O)[C@@H]([C@@H](CO)O)O
+sugars	D-xylose	135191	C5H10O5	C1[C@H]([C@@H]([C@H](C(O1)O)O)O)O
+sugars	L-arabinose	439195	C5H10O5	C1[C@@H]([C@@H]([C@H](C(O1)O)O)O)O
+sugars	L-fucose	17106	C6H12O5	C[C@H]1[C@H]([C@H]([C@@H](C(O1)O)O)O)O
+sugars	L-rhamnose	25310	C6H12O5	C[C@H]1[C@@H]([C@H]([C@H](C(O1)O)O)O)O
+sugars	D-glucosamine	439213	C6H13NO5	C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)N)O)O)O
+sugars	N-acetylglucosamine	1738118	C8H15NO6	CC(=O)N[C@@H](C=O)[C@H]([C@@H]([C@@H](CO)O)O)O
+sugars	N-acetylneuraminic acid	439197	C11H19NO9	CC(=O)N[C@@H]1[C@H](CC(O[C@H]1[C@@H]([C@@H](CO)O)O)(C(=O)O)O)O
+sugars	D-glucuronic acid	94715	C6H10O7	[C@@H]1([C@@H]([C@H](OC([C@@H]1O)O)C(=O)O)O)O
+sugars	Sorbitol	5780	C6H14O6	C([C@H]([C@H]([C@@H]([C@H](CO)O)O)O)O)O
+sugars	Mannitol	6251	C6H14O6	C([C@H]([C@H]([C@@H]([C@@H](CO)O)O)O)O)O
+sugars	Xylitol	6912	C5H12O5	C([C@H](C([C@H](CO)O)O)O)O
+sugars	Erythritol	222285	C4H10O4	C([C@H]([C@H](CO)O)O)O
+sugars	Sucrose	5988	C12H22O11	C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O
+sugars	Lactose	6134	C12H22O11	C([C@@H]1[C@@H]([C@@H]([C@H]([C@@H](O1)O[C@@H]2[C@H](O[C@H]([C@@H]([C@H]2O)O)O)CO)O)O)O)O
+sugars	Maltose	439186	C12H22O11	C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@@H]2[C@H](OC([C@@H]([C@H]2O)O)O)CO)O)O)O)O
+sugars	Trehalose	7427	C12H22O11	C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O)O)O)O)O
+sugars	Cellobiose	439178	C12H22O11	C([C@@H]1[C@H]([C@@H]([C@H]([C@@H](O1)O[C@@H]2[C@H](OC([C@@H]([C@H]2O)O)O)CO)O)O)O)O
+sugars	Raffinose	439242	C18H32O16	C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)OC[C@@H]2[C@H]([C@@H]([C@H]([C@H](O2)O[C@]3([C@H]([C@@H]([C@H](O3)CO)O)O)CO)O)O)O)O)O)O)O
+sugars	D-erythrose	94176	C4H8O4	C([C@H]([C@H](C=O)O)O)O
+sugars	D-sedoheptulose	5459879	C7H14O7	C([C@H]([C@H]([C@H]([C@@H](C(=O)CO)O)O)O)O)O
+sugars	D-ribulose	151261	C5H10O5	C([C@H]([C@H](C(=O)CO)O)O)O
+sugars	D-xylulose	5289590	C5H10O5	C([C@H]([C@@H](C(=O)CO)O)O)O
+sugars	Dihydroxyacetone	670	C3H6O3	C(C(=O)CO)O
+sugars	D-glyceraldehyde	79014	C3H6O3	C([C@H](C=O)O)O
+sugars	Myo-inositol	892	C6H12O6	C1(C(C(C(C(C1O)O)O)O)O)O
+sugars	Isomaltose	439193	C12H22O11	C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)OC[C@@H]2[C@H]([C@@H]([C@H](C(O2)O)O)O)O)O)O)O)O
+sugars	Melibiose	440658	C12H22O11	C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)OC[C@@H]2[C@H]([C@@H]([C@H](C(O2)O)O)O)O)O)O)O)O
+metabolism	Glucose 6-phosphate	5958	C6H13O9P	C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)OP(=O)(O)O
+metabolism	Glucose 1-phosphate	439165	C6H13O9P	C([C@@H]1[C@H]([C@@H]([C@H](C(O1)OP(=O)(O)O)O)O)O)O
+metabolism	Fructose 6-phosphate	69507	C6H13O9P	C([C@H]([C@H]([C@@H](C(=O)CO)O)O)O)OP(=O)(O)O
+metabolism	Fructose 1,6-bisphosphate	445555	C6H14O11P2	C([C@@H]1[C@H]([C@@H]([C@@H](O1)COP(=O)(O)O)O)O)OP(=O)(O)O
+metabolism	Dihydroxyacetone phosphate	668	C3H7O6P	C(C(=O)COP(=O)(O)O)O
+metabolism	Glyceraldehyde 3-phosphate	729	C3H7O6P	C(C(C=O)O)OP(=O)(O)O
+metabolism	1,3-bisphosphoglycerate	683	C3H8O10P2	C(C(C(=O)OP(=O)(O)O)O)OP(=O)(O)O
+metabolism	3-phosphoglycerate	724	C3H7O7P	C(C(C(=O)O)O)OP(=O)(O)O
+metabolism	2-phosphoglycerate	59	C3H7O7P	C(C(C(=O)O)OP(=O)(O)O)O
+metabolism	Phosphoenolpyruvate	1005	C3H5O6P	C=C(C(=O)O)OP(=O)(O)O
+metabolism	Pyruvic acid	1060	C3H4O3	CC(=O)C(=O)O
+metabolism	Lactic acid	612	C3H6O3	CC(C(=O)O)O
+metabolism	Acetaldehyde	177	C2H4O	CC=O
+metabolism	Ethanol	702	C2H6O	CCO
+metabolism	Acetyl coenzyme A	444493	C23H38N7O17P3S	CC(=O)SCCNC(=O)CCNC(=O)[C@@H](C(C)(C)COP(=O)(O)OP(=O)(O)OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)(O)O)O
+metabolism	Citric acid	311	C6H8O7	C(C(=O)O)C(CC(=O)O)(C(=O)O)O
+metabolism	Cis-aconitic acid	643757	C6H6O6	C(/C(=C/C(=O)O)/C(=O)O)C(=O)O
+metabolism	Isocitric acid	1198	C6H8O7	C(C(C(C(=O)O)O)C(=O)O)C(=O)O
+metabolism	Alpha-ketoglutaric acid	51	C5H6O5	C(CC(=O)O)C(=O)C(=O)O
+metabolism	Succinyl coenzyme A	92133	C25H40N7O19P3S	CC(C)(COP(=O)(O)OP(=O)(O)OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)(O)O)[C@H](C(=O)NCCC(=O)NCCSC(=O)CCC(=O)O)O
+metabolism	Succinic acid	1110	C4H6O4	C(CC(=O)O)C(=O)O
+metabolism	Fumaric acid	444972	C4H4O4	C(=C/C(=O)O)\C(=O)O
+metabolism	Malic acid	525	C4H6O5	C(C(C(=O)O)O)C(=O)O
+metabolism	Oxaloacetic acid	970	C4H4O5	C(C(=O)C(=O)O)C(=O)O
+metabolism	Ribose 5-phosphate	77982	C5H11O8P	C([C@H]([C@H]([C@H](C=O)O)O)O)OP(=O)(O)O
+metabolism	Ribulose 5-phosphate	439184	C5H11O8P	C([C@H]([C@H](C(=O)CO)O)O)OP(=O)(O)O
+metabolism	6-phosphogluconic acid	91493	C6H13O10P	C([C@H]([C@H]([C@@H]([C@H](C(=O)O)O)O)O)O)OP(=O)(O)O
+metabolism	Erythrose 4-phosphate	122357	C4H9O7P	C([C@H]([C@H](C=O)O)O)OP(=O)(O)O
+metabolism	Sedoheptulose 7-phosphate	165007	C7H15O10P	C([C@H]([C@H]([C@H]([C@@H](C(=O)CO)O)O)O)O)OP(=O)(O)O
+metabolism	Glycerol 3-phosphate	754	C3H9O6P	C(C(COP(=O)(O)O)O)O
+metabolism	Acetoacetic acid	96	C4H6O3	CC(=O)CC(=O)O
+metabolism	3-hydroxybutyric acid	441	C4H8O3	CC(CC(=O)O)O
+metabolism	Acetone	180	C3H6O	CC(=O)C
+metabolism	Urea	1176	CH4N2O	C(=O)(N)N
+metabolism	Ornithine	6262	C5H12N2O2	C(C[C@@H](C(=O)O)N)CN
+metabolism	Citrulline	9750	C6H13N3O3	C(C[C@@H](C(=O)O)N)CNC(=O)N
+metabolism	Argininosuccinic acid	16950	C10H18N4O6	C(C[C@@H](C(=O)O)N)CN=C(N)N[C@@H](CC(=O)O)C(=O)O
+metabolism	Carbamoyl phosphate	278	CH4NO5P	C(=O)(N)OP(=O)(O)O
+metabolism	Creatine	586	C4H9N3O2	CN(CC(=O)O)C(=N)N
+metabolism	Creatinine	588	C4H7N3O	CN1CC(=O)N=C1N
+metabolism	Phosphocreatine	9548602	C4H10N3O5P	CN(CC(=O)O)/C(=N/P(=O)(O)O)/N
+metabolism	Uric acid	1175	C5H4N4O3	C12=C(NC(=O)N1)NC(=O)NC2=O
+metabolism	Glyoxylic acid	760	C2H2O3	C(=O)C(=O)O
+metabolism	Malonyl coenzyme A	644066	C24H38N7O19P3S	CC(C)(COP(=O)(O)OP(=O)(O)OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)(O)O)[C@H](C(=O)NCCC(=O)NCCSC(=O)CC(=O)O)O
+metabolism	Mevalonic acid	449	C6H12O4	CC(CCO)(CC(=O)O)O
+metabolism	Isopentenyl pyrophosphate	1195	C5H12O7P2	CC(=C)CCOP(=O)(O)OP(=O)(O)O
+metabolism	Farnesyl pyrophosphate	445713	C15H28O7P2	CC(=CCC/C(=C/CC/C(=C/COP(=O)(O)OP(=O)(O)O)/C)/C)C
+metabolism	Squalene	638072	C30H50	CC(=CCC/C(=C/CC/C(=C/CC/C=C(/CC/C=C(/CCC=C(C)C)\C)\C)/C)/C)C
+metabolism	Lanosterol	246983	C30H50O	C[C@H](CCC=C(C)C)[C@H]1CC[C@@]2([C@@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C
+metabolism	Ribulose 1,5-bisphosphate	123658	C5H12O11P2	C([C@H]([C@H](C(=O)COP(=O)(O)O)O)O)OP(=O)(O)O
+metabolism	Oxalic acid	971	C2H2O4	C(=O)(C(=O)O)O
+metabolism	Formic acid	284	CH2O2	C(=O)O
+metabolism	Acetic acid	176	C2H4O2	CC(=O)O
+metabolism	Propionic acid	1032	C3H6O2	CCC(=O)O
+metabolism	Butyric acid	264	C4H8O2	CCCC(=O)O
+metabolism	Glycolic acid	757	C2H4O3	C(C(=O)O)O
+metabolism	Glyoxal	7860	C2H2O2	C(=O)C=O
+metabolism	Methylglyoxal	880	C3H4O2	CC(=O)C=O
+amino_acids	Glycine	750	C2H5NO2	C(C(=O)O)N
+amino_acids	L-alanine	5950	C3H7NO2	C[C@@H](C(=O)O)N
+amino_acids	L-valine	6287	C5H11NO2	CC(C)[C@@H](C(=O)O)N
+amino_acids	L-leucine	6106	C6H13NO2	CC(C)C[C@@H](C(=O)O)N
+amino_acids	L-isoleucine	6306	C6H13NO2	CC[C@H](C)[C@@H](C(=O)O)N
+amino_acids	L-proline	145742	C5H9NO2	C1C[C@H](NC1)C(=O)O
+amino_acids	L-phenylalanine	6140	C9H11NO2	C1=CC=C(C=C1)C[C@@H](C(=O)O)N
+amino_acids	L-tyrosine	6057	C9H11NO3	C1=CC(=CC=C1C[C@@H](C(=O)O)N)O
+amino_acids	L-tryptophan	6305	C11H12N2O2	C1=CC=C2C(=C1)C(=CN2)C[C@@H](C(=O)O)N
+amino_acids	L-serine	5951	C3H7NO3	C([C@@H](C(=O)O)N)O
+amino_acids	L-threonine	6288	C4H9NO3	C[C@H]([C@@H](C(=O)O)N)O
+amino_acids	L-cysteine	5862	C3H7NO2S	C([C@@H](C(=O)O)N)S
+amino_acids	L-methionine	6137	C5H11NO2S	CSCC[C@@H](C(=O)O)N
+amino_acids	L-asparagine	6267	C4H8N2O3	C([C@@H](C(=O)O)N)C(=O)N
+amino_acids	L-glutamine	5961	C5H10N2O3	C(CC(=O)N)[C@@H](C(=O)O)N
+amino_acids	L-aspartic acid	5960	C4H7NO4	C([C@@H](C(=O)O)N)C(=O)O
+amino_acids	L-glutamic acid	33032	C5H9NO4	C(CC(=O)O)[C@@H](C(=O)O)N
+amino_acids	L-lysine	5962	C6H14N2O2	C(CCN)C[C@@H](C(=O)O)N
+amino_acids	L-arginine	6322	C6H14N4O2	C(C[C@@H](C(=O)O)N)CN=C(N)N
+amino_acids	L-histidine	6274	C6H9N3O2	C1=C(NC=N1)C[C@@H](C(=O)O)N
+amino_acids	L-selenocysteine	25076	C3H7NO2Se	C([C@@H](C(=O)O)N)[SeH]
+amino_acids	L-pyrrolysine	5460671	C12H21N3O3	C[C@@H]1CC=N[C@H]1C(=O)NCCCC[C@@H](C(=O)O)N
+amino_acids	L-cystine	67678	C6H12N2O4S2	C([C@@H](C(=O)O)N)SSC[C@@H](C(=O)O)N
+amino_acids	L-homocysteine	91552	C4H9NO2S	C(CS)[C@@H](C(=O)O)N
+amino_acids	S-adenosylmethionine	34755	C15H22N6O5S	C[S+](CC[C@@H](C(=O)[O-])N)C[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)O
+amino_acids	Taurine	1123	C2H7NO3S	C(CS(=O)(=O)O)N
+amino_acids	Beta-alanine	239	C3H7NO2	C(CN)C(=O)O
+amino_acids	Gamma-aminobutyric acid	119	C4H9NO2	C(CC(=O)O)CN
+amino_acids	L-DOPA	6047	C9H11NO4	C1=CC(=C(C=C1C[C@@H](C(=O)O)N)O)O
+amino_acids	Hydroxyproline	5810	C5H9NO3	C1[C@H](CN[C@@H]1C(=O)O)O
+amino_acids	Sarcosine	1088	C3H7NO2	CNCC(=O)O
+amino_acids	Glutathione	124886	C10H17N3O6S	C(CC(=O)N[C@@H](CS)C(=O)NCC(=O)O)[C@@H](C(=O)O)N
+amino_acids	Carnosine	439224	C9H14N4O3	C1=C(NC=N1)C[C@@H](C(=O)O)NC(=O)CCN
+amino_acids	Aspartame	134601	C14H18N2O5	COC(=O)[C@H](CC1=CC=CC=C1)NC(=O)[C@H](CC(=O)O)N
+amino_acids	L-theanine	439378	C7H14N2O3	CCNC(=O)CC[C@@H](C(=O)O)N
+amino_acids	5-hydroxytryptophan	144	C11H12N2O3	C1=CC2=C(C=C1O)C(=CN2)CC(C(=O)O)N
+amino_acids	N-acetylcysteine	12035	C5H9NO3S	CC(=O)N[C@@H](CS)C(=O)O
+amino_acids	Betaine	247	C5H11NO2	C[N+](C)(C)CC(=O)[O-]
+nucleotides	Adenine	190	C5H5N5	C1=NC2=NC=NC(=C2N1)N
+nucleotides	Guanine	135398634	C5H5N5O	C1=NC2=C(N1)C(=O)NC(=N2)N
+nucleotides	Cytosine	597	C4H5N3O	C1=C(NC(=O)N=C1)N
+nucleotides	Thymine	1135	C5H6N2O2	CC1=CNC(=O)NC1=O
+nucleotides	Uracil	1174	C4H4N2O2	C1=CNC(=O)NC1=O
+nucleotides	Hypoxanthine	135398638	C5H4N4O	C1=NC2=C(N1)C(=O)NC=N2
+nucleotides	Xanthine	1188	C5H4N4O2	C1=NC2=C(N1)C(=O)NC(=O)N2
+nucleotides	Adenosine	60961	C10H13N5O4	C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)CO)O)O)N
+nucleotides	Guanosine	135398635	C10H13N5O5	C1=NC2=C(N1[C@H]3[C@@H]([C@@H]([C@H](O3)CO)O)O)N=C(NC2=O)N
+nucleotides	Cytidine	6175	C9H13N3O5	C1=CN(C(=O)N=C1N)[C@H]2[C@@H]([C@@H]([C@H](O2)CO)O)O
+nucleotides	Uridine	6029	C9H12N2O6	C1=CN(C(=O)NC1=O)[C@H]2[C@@H]([C@@H]([C@H](O2)CO)O)O
+nucleotides	Thymidine	5789	C10H14N2O5	CC1=CN(C(=O)NC1=O)[C@H]2C[C@@H]([C@H](O2)CO)O
+nucleotides	Inosine	135398641	C10H12N4O5	C1=NC2=C(C(=O)N1)N=CN2[C@H]3[C@@H]([C@@H]([C@H](O3)CO)O)O
+nucleotides	Deoxyadenosine	13730	C10H13N5O3	C1[C@@H]([C@H](O[C@H]1N2C=NC3=C(N=CN=C32)N)CO)O
+nucleotides	Adenosine triphosphate	5957	C10H16N5O13P3	C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O)N
+nucleotides	Adenosine diphosphate	6022	C10H15N5O10P2	C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)O)O)O)N
+nucleotides	Adenosine monophosphate	6083	C10H14N5O7P	C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)O)O)O)N
+nucleotides	Cyclic AMP	6076	C10H12N5O6P	C1[C@@H]2[C@H]([C@H]([C@@H](O2)N3C=NC4=C(N=CN=C43)N)O)OP(=O)(O1)O
+nucleotides	Guanosine triphosphate	135398633	C10H16N5O14P3	C1=NC2=C(N1[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O)N=C(NC2=O)N
+nucleotides	Guanosine diphosphate	135398619	C10H15N5O11P2	C1=NC2=C(N1[C@H]3[C@@H]([C@@H]([C@H](O3)COP(=O)(O)OP(=O)(O)O)O)O)N=C(NC2=O)N
+nucleotides	Cyclic GMP	135398570	C10H12N5O7P	C1[C@@H]2[C@H]([C@H]([C@@H](O2)N3C=NC4=C3N=C(NC4=O)N)O)OP(=O)(O1)O
+nucleotides	Cytidine triphosphate	6176	C9H16N3O14P3	C1=CN(C(=O)N=C1N)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O
+nucleotides	Uridine triphosphate	6133	C9H15N2O15P3	C1=CN(C(=O)NC1=O)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O)O
+nucleotides	Deoxyadenosine triphosphate	15993	C10H16N5O12P3	C1[C@@H]([C@H](O[C@H]1N2C=NC3=C(N=CN=C32)N)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O
+nucleotides	Thymidine triphosphate	64968	C10H17N2O14P3	CC1=CN(C(=O)NC1=O)[C@H]2C[C@@H]([C@H](O2)COP(=O)(O)OP(=O)(O)OP(=O)(O)O)O
+nucleotides	Nicotinamide adenine dinucleotide	5892	C21H27N7O14P2	C1=CC(=C[N+](=C1)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)([O-])OP(=O)(O)OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)O)O)O)O)C(=O)N
+nucleotides	NADH	439153	C21H29N7O14P2	C1C=CN(C=C1C(=O)N)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)(O)OP(=O)(O)OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)O)O)O)O
+nucleotides	NADP+	5885	C21H28N7O17P3	C1=CC(=C[N+](=C1)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)([O-])OP(=O)(O)OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)OP(=O)(O)O)O)O)O)C(=O)N
+nucleotides	NADPH	5884	C21H30N7O17P3	C1C=CN(C=C1C(=O)N)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)(O)OP(=O)(O)OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)OP(=O)(O)O)O)O)O
+nucleotides	Flavin adenine dinucleotide	643975	C27H33N9O15P2	CC1=CC2=C(C=C1C)N(C3=NC(=O)NC(=O)C3=N2)C[C@@H]([C@@H]([C@@H](COP(=O)(O)OP(=O)(O)OC[C@@H]4[C@H]([C@H]([C@@H](O4)N5C=NC6=C(N=CN=C65)N)O)O)O)O)O
+nucleotides	Flavin mononucleotide	643976	C17H21N4O9P	CC1=CC2=C(C=C1C)N(C3=NC(=O)NC(=O)C3=N2)C[C@@H]([C@@H]([C@@H](COP(=O)(O)O)O)O)O
+nucleotides	Coenzyme A	87642	C21H36N7O16P3S	CC(C)(COP(=O)(O)OP(=O)(O)OC[C@@H]1[C@H]([C@H]([C@@H](O1)N2C=NC3=C(N=CN=C32)N)O)OP(=O)(O)O)[C@H](C(=O)NCCC(=O)NCCS)O
+nucleotides	UDP-glucose	8629	C15H24N2O17P2	C1=CN(C(=O)NC1=O)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)(O)OP(=O)(O)O[C@@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O)O)O
+nucleotides	S-adenosylhomocysteine	439155	C14H20N6O5S	C1=NC(=C2C(=N1)N(C=N2)[C@H]3[C@@H]([C@@H]([C@H](O3)CSCC[C@@H](C(=O)O)N)O)O)N
+nucleotides	Pyrophosphate	644102	O7P2-4	[O-]P(=O)([O-])OP(=O)([O-])[O-]
+nucleotides	Phosphoric acid	1004	H3O4P	OP(=O)(O)O
+vitamins	Thiamine	1130	C12H17N4OS+	CC1=C(SC=[N+]1CC2=CN=C(N=C2N)C)CCO
+vitamins	Riboflavin	493570	C17H20N4O6	CC1=CC2=C(C=C1C)N(C3=NC(=O)NC(=O)C3=N2)C[C@@H]([C@@H]([C@@H](CO)O)O)O
+vitamins	Niacin	938	C6H5NO2	C1=CC(=CN=C1)C(=O)O
+vitamins	Nicotinamide	936	C6H6N2O	C1=CC(=CN=C1)C(=O)N
+vitamins	Pantothenic acid	6613	C9H17NO5	CC(C)(CO)[C@H](C(=O)NCCC(=O)O)O
+vitamins	Pyridoxine	1054	C8H11NO3	CC1=NC=C(C(=C1O)CO)CO
+vitamins	Pyridoxal phosphate	1051	C8H10NO6P	CC1=NC=C(C(=C1O)C=O)COP(=O)(O)O
+vitamins	Biotin	171548	C10H16N2O3S	C1[C@H]2[C@@H]([C@@H](S1)CCCCC(=O)O)NC(=O)N2
+vitamins	Folic acid	135398658	C19H19N7O6	C1=CC(=CC=C1C(=O)N[C@@H](CCC(=O)O)C(=O)O)NCC2=CN=C3C(=N2)C(=O)NC(=N3)N
+vitamins	Tetrahydrofolic acid	135444742	C19H23N7O6	C1C(NC2=C(N1)N=C(NC2=O)N)CNC3=CC=C(C=C3)C(=O)N[C@@H](CCC(=O)O)C(=O)O
+vitamins	Cyanocobalamin	166596686	C63H88CoN14O14P	CC1=CC2=C(C=C1C)[N+](=CN2)[C@@H]3[C@@H]([C@@H]([C@H](O3)CO)OP(=O)(O)O[C@H](C)CNC(=O)CC[C@@]4([C@H]([C@@H]5[C@]6([C@@]([C@@H](C(=N6)/C(=C\7/[C@@]([C@@H](/C(=C/C8=N/C(=C(\C4=N5)/C)/[C@H](C8(C)C)CCC(=N)[O-])/N7)CCC(=N)[O-])(C)CC(=O)N)/C)CCC(=N)[O-])(C)CC(=O)N)C)CC(=O)N)C)O.[C]#N.[Co+2]
+vitamins	Ascorbic acid	54670067	C6H8O6	C([C@@H]([C@@H]1C(=C(C(=O)O1)O)O)O)O
+vitamins	Retinol	445354	C20H30O	CC1=C(C(CCC1)(C)C)/C=C/C(=C/C=C/C(=C/CO)/C)/C
+vitamins	Retinal	638015	C20H28O	CC1=C(C(CCC1)(C)C)/C=C/C(=C/C=C/C(=C/C=O)/C)/C
+vitamins	Beta-carotene	5280489	C40H56	CC1=C(C(CCC1)(C)C)/C=C/C(=C/C=C/C(=C/C=C/C=C(/C=C/C=C(/C=C/C2=C(CCCC2(C)C)C)\C)\C)/C)/C
+vitamins	Cholecalciferol	5280795	C27H44O	C[C@H](CCCC(C)C)[C@H]1CC[C@@H]\2[C@@]1(CCC/C2=C\C=C/3\C[C@H](CCC3=C)O)C
+vitamins	Ergocalciferol	5280793	C28H44O	C[C@H](/C=C/[C@H](C)C(C)C)[C@H]1CC[C@@H]\2[C@@]1(CCC/C2=C\C=C/3\C[C@H](CCC3=C)O)C
+vitamins	Calcitriol	5280453	C27H44O3	C[C@H](CCCC(C)(C)O)[C@H]1CC[C@@H]\2[C@@]1(CCC/C2=C\C=C/3\C[C@H](C[C@@H](C3=C)O)O)C
+vitamins	Alpha-tocopherol	14985	C29H50O2	CC1=C(C2=C(CC[C@@](O2)(C)CCC[C@H](C)CCC[C@H](C)CCCC(C)C)C(=C1O)C)C
+vitamins	Phylloquinone	5284607	C31H46O2	CC1=C(C(=O)C2=CC=CC=C2C1=O)C/C=C(\C)/CCC[C@H](C)CCC[C@H](C)CCCC(C)C
+vitamins	Menaquinone	14009404	C36H48O2	CC1=C(C(=O)C2=CC=CC=C2C1=O)C/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CCC=C(C)C
+vitamins	Lipoic acid	6112	C8H14O2S2	C1CSS[C@@H]1CCCCC(=O)O
+vitamins	Choline	305	C5H14NO+	C[N+](C)(C)CCO
+vitamins	Carnitine	288	C7H15NO3	C[N+](C)(C)CC(CC(=O)[O-])O
+vitamins	Heme b	53356674	C34H30FeN4O4-4	CC1=C(C2=CC3=NC(=CC4=C(C(=C([N-]4)C=C5C(=C(C(=N5)C=C1[N-]2)C=C)C)C=C)C)C(=C3CCC(=O)[O-])C)CCC(=O)[O-].[Fe]
+neurotransmitters_hormones	Dopamine	681	C8H11NO2	C1=CC(=C(C=C1CCN)O)O
+neurotransmitters_hormones	Norepinephrine	439260	C8H11NO3	C1=CC(=C(C=C1[C@H](CN)O)O)O
+neurotransmitters_hormones	Epinephrine	5816	C9H13NO3	CNC[C@@H](C1=CC(=C(C=C1)O)O)O
+neurotransmitters_hormones	Serotonin	5202	C10H12N2O	C1=CC2=C(C=C1O)C(=CN2)CCN
+neurotransmitters_hormones	Melatonin	896	C13H16N2O2	CC(=O)NCCC1=CNC2=C1C=C(C=C2)OC
+neurotransmitters_hormones	Histamine	774	C5H9N3	C1=C(NC=N1)CCN
+neurotransmitters_hormones	Acetylcholine	187	C7H16NO2+	CC(=O)OCC[N+](C)(C)C
+neurotransmitters_hormones	Glutamic acid	33032	C5H9NO4	C(CC(=O)O)[C@@H](C(=O)O)N
+neurotransmitters_hormones	Tyramine	5610	C8H11NO	C1=CC(=CC=C1CCN)O
+neurotransmitters_hormones	Phenethylamine	1001	C8H11N	C1=CC=C(C=C1)CCN
+neurotransmitters_hormones	Anandamide	5281969	C22H37NO2	CCCCC/C=C\C/C=C\C/C=C\C/C=C\CCCC(=O)NCCO
+neurotransmitters_hormones	Oxytocin	439302	C43H66N12O12S2	CC[C@H](C)[C@H]1C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@@H](CSSC[C@@H](C(=O)N[C@H](C(=O)N1)CC2=CC=C(C=C2)O)N)C(=O)N3CCC[C@H]3C(=O)N[C@@H](CC(C)C)C(=O)NCC(=O)N)CC(=O)N)CCC(=O)N
+neurotransmitters_hormones	Thyroxine	5819	C15H11I4NO4	C1=C(C=C(C(=C1I)OC2=CC(=C(C(=C2)I)O)I)I)C[C@@H](C(=O)O)N
+neurotransmitters_hormones	Triiodothyronine	5920	C15H12I3NO4	C1=CC(=C(C=C1OC2=C(C=C(C=C2I)C[C@@H](C(=O)O)N)I)I)O
+neurotransmitters_hormones	Cortisol	5754	C21H30O5	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2[C@H](C[C@]4([C@H]3CC[C@@]4(C(=O)CO)O)C)O
+neurotransmitters_hormones	Cortisone	222786	C21H28O5	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2C(=O)C[C@]4([C@H]3CC[C@@]4(C(=O)CO)O)C
+neurotransmitters_hormones	Aldosterone	5839	C21H28O5	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2[C@H](C[C@]4([C@H]3CC[C@@H]4C(=O)CO)C=O)O
+neurotransmitters_hormones	Testosterone	6013	C19H28O2	C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C
+neurotransmitters_hormones	Dihydrotestosterone	10635	C19H30O2	C[C@]12CCC(=O)C[C@@H]1CC[C@@H]3[C@@H]2CC[C@]4([C@H]3CC[C@@H]4O)C
+neurotransmitters_hormones	Estradiol	5757	C18H24O2	C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=C3C=CC(=C4)O
+neurotransmitters_hormones	Estrone	5870	C18H22O2	C[C@]12CC[C@H]3[C@H]([C@@H]1CCC2=O)CCC4=C3C=CC(=C4)O
+neurotransmitters_hormones	Progesterone	5994	C21H30O2	CC(=O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C
+neurotransmitters_hormones	Pregnenolone	8955	C21H32O2	CC(=O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C
+neurotransmitters_hormones	DHEA	5881	C19H28O2	C[C@]12CC[C@H]3[C@H]([C@@H]1CCC2=O)CC=C4[C@@]3(CC[C@@H](C4)O)C
+neurotransmitters_hormones	Prostaglandin E2	5280360	C20H32O5	CCCCC[C@@H](/C=C/[C@H]1[C@@H](CC(=O)[C@@H]1C/C=C\CCCC(=O)O)O)O
+neurotransmitters_hormones	Thromboxane A2	5280497	C20H32O5	CCCCC[C@@H](/C=C/[C@@H]1[C@H]([C@@H]2C[C@@H](O2)O1)C/C=C\CCCC(=O)O)O
+neurotransmitters_hormones	Leukotriene B4	5280492	C20H32O4	CCCCC/C=C\C[C@H](/C=C/C=C/C=C\[C@H](CCCC(=O)O)O)O
+neurotransmitters_hormones	Nitric oxide	145068	NO	[N]=O
+neurotransmitters_hormones	Insulin glargine	118984454	C267H404N72O78S6	CC[C@H](C)[C@H]1C(=O)N[C@H]2CSSC[C@@H](C(=O)N[C@@H](CSSC[C@@H](C(=O)NCC(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@@H](CSSC[C@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC2=O)CO)CC(C)C)CC3=CC=C(C=C3)O)CCC(=O)N)CC(C)C)CCC(=O)O)CC(=O)N)CC4=CC=C(C=C4)O)C(=O)NCC(=O)O)C(=O)NCC(=O)N[C@@H](CCC(=O)O)C(=O)N[C@@H](CCCNC(=N)N)C(=O)NCC(=O)N[C@@H](CC5=CC=CC=C5)C(=O)N[C@@H](CC6=CC=CC=C6)C(=O)N[C@@H](CC7=CC=C(C=C7)O)C(=O)N[C@@H]([C@@H](C)O)C(=O)N8CCC[C@H]8C(=O)N[C@@H](CCCCN)C(=O)N[C@@H]([C@@H](C)O)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N[C@@H](CCCNC(=N)N)C(=O)O)C(C)C)CC(C)C)CC9=CC=C(C=C9)O)CC(C)C)C)CCC(=O)O)C(C)C)CC(C)C)CC2=CNC=N2)CO)NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CC2=CNC=N2)NC(=O)[C@H](CCC(=O)N)NC(=O)[C@H](CC(=O)N)NC(=O)[C@H](C(C)C)NC(=O)[C@H](CC2=CC=CC=C2)N)C(=O)N[C@H](C(=O)N[C@H](C(=O)N1)CO)[C@@H](C)O)NC(=O)[C@H](CCC(=O)N)NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](C(C)C)NC(=O)[C@H]([C@@H](C)CC)NC(=O)CN
+neurotransmitters_hormones	Glucagon	16132283	C153H225N43O49S	C[C@H]([C@@H](C(=O)N[C@@H](CC1=CC=CC=C1)C(=O)N[C@@H]([C@@H](C)O)C(=O)N[C@@H](CO)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](CC2=CC=C(C=C2)O)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CC3=CC=C(C=C3)O)C(=O)N[C@@H](CC(C)C)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N[C@@H](C)C(=O)N[C@@H](CCC(=O)N)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@@H](CC4=CC=CC=C4)C(=O)N[C@@H](C(C)C)C(=O)N[C@@H](CCC(=O)N)C(=O)N[C@@H](CC5=CNC6=CC=CC=C65)C(=O)N[C@@H](CC(C)C)C(=O)N[C@@H](CCSC)C(=O)N[C@@H](CC(=O)N)C(=O)N[C@@H]([C@@H](C)O)C(=O)O)NC(=O)CNC(=O)[C@H](CCC(=O)N)NC(=O)[C@H](CO)NC(=O)[C@H](CC7=CN=CN7)N)O
+lipids	Glycerol	753	C3H8O3	C(C(CO)O)O
+lipids	Palmitic acid	985	C16H32O2	CCCCCCCCCCCCCCCC(=O)O
+lipids	Stearic acid	5281	C18H36O2	CCCCCCCCCCCCCCCCCC(=O)O
+lipids	Oleic acid	445639	C18H34O2	CCCCCCCC/C=C\CCCCCCCC(=O)O
+lipids	Linoleic acid	5280450	C18H32O2	CCCCC/C=C\C/C=C\CCCCCCCC(=O)O
+lipids	Alpha-linolenic acid	5280934	C18H30O2	CC/C=C\C/C=C\C/C=C\CCCCCCCC(=O)O
+lipids	Arachidonic acid	444899	C20H32O2	CCCCC/C=C\C/C=C\C/C=C\C/C=C\CCCC(=O)O
+lipids	Eicosapentaenoic acid	5282847	C20H30O2	CC/C=C/C/C=C/C/C=C/C/C=C/C/C=C/CCCC(=O)O
+lipids	Myristic acid	11005	C14H28O2	CCCCCCCCCCCCCC(=O)O
+lipids	Lauric acid	3893	C12H24O2	CCCCCCCCCCCC(=O)O
+lipids	Capric acid	2969	C10H20O2	CCCCCCCCCC(=O)O
+lipids	Caprylic acid	379	C8H16O2	CCCCCCCC(=O)O
+lipids	Butyric acid	264	C4H8O2	CCCC(=O)O
+lipids	Tripalmitin	11147	C51H98O6	CCCCCCCCCCCCCCCC(=O)OCC(COC(=O)CCCCCCCCCCCCCCC)OC(=O)CCCCCCCCCCCCCCC
+lipids	Triolein	5497163	C57H104O6	CCCCCCCC/C=C\CCCCCCCC(=O)OCC(OC(=O)CCCCCCC/C=C\CCCCCCCC)COC(=O)CCCCCCC/C=C\CCCCCCCC
+lipids	Phosphatidylethanolamine	5327011	C9H18NO8P	CC(=O)OC[C@H](COP(=O)(O)OCCN)OC(=O)C
+lipids	Phosphatidylserine	9547096	C42H82NO10P	CCCCCCCCCCCCCCCCCC(=O)OC[C@H](COP(=O)(O)OC[C@@H](C(=O)O)N)OC(=O)CCCCCCCCCCCCCCCCC
+lipids	Phosphatidic acid	446066	C35H69O8P	CCCCCCCCCCCCCCCC(=O)OC[C@H](COP(=O)(O)O)OC(=O)CCCCCCCCCCCCCCC
+lipids	Sphingosine	5280335	C18H37NO2	CCCCCCCCCCCCC/C=C/[C@H]([C@H](CO)N)O
+lipids	Ceramide	139583739	C44H85NO9	CCCCCCCCCCCCCCCCC/C=C/C(C(COC1C(C(C(C(O1)CO)O)O)O)NC(=O)C(CCCCCCCCCCCCCC)O)O
+lipids	Cholesterol	5997	C27H46O	C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C
+lipids	Cholic acid	221493	C24H40O5	C[C@H](CCC(=O)O)[C@H]1CC[C@@H]2[C@@]1([C@H](C[C@H]3[C@H]2[C@@H](C[C@H]4[C@@]3(CC[C@H](C4)O)C)O)O)C
+lipids	Chenodeoxycholic acid	10133	C24H40O4	C[C@H](CCC(=O)O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@@H](C[C@H]4[C@@]3(CC[C@H](C4)O)C)O)C
+lipids	Taurocholic acid	6675	C26H45NO7S	C[C@H](CCC(=O)NCCS(=O)(=O)O)[C@H]1CC[C@@H]2[C@@]1([C@H](C[C@H]3[C@H]2[C@@H](C[C@H]4[C@@]3(CC[C@H](C4)O)C)O)O)C
+lipids	Lecithin	16213884	C42H80NO8P	CCCCCCCCCCCCCCCC(=O)OC[C@H](COP(=O)([O-])OCC[N+](C)(C)C)OC(=O)CCCCCCC/C=C/C/C=C/CCCCC
+lipids	Cardiolipin	166177218	C81H141O17P2-	CCCCC/C=C\C/C=C\CCCCCCCC(=O)OC[C@@H](COP(=O)(O)OCC(COP(=O)([O-])OC[C@@H](COC(=O)CCCCCCC/C=C\C/C=C\CCCCC)OC(=O)CCCCCCC/C=C\C/C=C\CCCCC)O)OC(=O)CCCCCCC/C=C\C/C=C\CCCCC
+lipids	Squalene	638072	C30H50	CC(=CCC/C(=C/CC/C(=C/CC/C=C(/CC/C=C(/CCC=C(C)C)\C)\C)/C)/C)C
+lipids	Lanosterol	246983	C30H50O	C[C@H](CCC=C(C)C)[C@H]1CC[C@@]2([C@@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C
+lipids	Coprostanol	221122	C27H48O	C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@H]4[C@@]3(CC[C@@H](C4)O)C)C
+lipids	Stigmasterol	5280794	C29H48O	CC[C@H](/C=C/[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C)C(C)C
+lipids	Ergosterol	444679	C28H44O	C[C@H](/C=C/[C@H](C)C(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3C2=CC=C4[C@@]3(CC[C@@H](C4)O)C)C
+drugs	Aspirin	2244	C9H8O4	CC(=O)OC1=CC=CC=C1C(=O)O
+drugs	Paracetamol	1983	C8H9NO2	CC(=O)NC1=CC=C(C=C1)O
+drugs	Ibuprofen	3672	C13H18O2	CC(C)CC1=CC=C(C=C1)C(C)C(=O)O
+drugs	Naproxen	156391	C14H14O3	C[C@@H](C1=CC2=C(C=C1)C=C(C=C2)OC)C(=O)O
+drugs	Diclofenac	3033	C14H11Cl2NO2	C1=CC=C(C(=C1)CC(=O)O)NC2=C(C=CC=C2Cl)Cl
+drugs	Celecoxib	2662	C17H14F3N3O2S	CC1=CC=C(C=C1)C2=CC(=NN2C3=CC=C(C=C3)S(=O)(=O)N)C(F)(F)F
+drugs	Morphine	5288826	C17H19NO3	CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)O)O[C@H]3[C@H](C=C4)O
+drugs	Codeine	5284371	C18H21NO3	CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)OC)O[C@H]3[C@H](C=C4)O
+drugs	Fentanyl	3345	C22H28N2O	CCC(=O)N(C1CCN(CC1)CCC2=CC=CC=C2)C3=CC=CC=C3
+drugs	Tramadol	33741	C16H25NO2	CN(C)C[C@H]1CCCC[C@@]1(C2=CC(=CC=C2)OC)O
+drugs	Naloxone	5284596	C19H21NO4	C=CCN1CC[C@]23[C@@H]4C(=O)CC[C@]2([C@H]1CC5=C3C(=C(C=C5)O)O4)O
+drugs	Caffeine	2519	C8H10N4O2	CN1C=NC2=C1C(=O)N(C(=O)N2C)C
+drugs	Theophylline	2153	C7H8N4O2	CN1C2=C(C(=O)N(C1=O)C)NC=N2
+drugs	Nicotine	89594	C10H14N2	CN1CCC[C@H]1C2=CN=CC=C2
+drugs	Penicillin G	5904	C16H18N2O4S	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C
+drugs	Amoxicillin	33613	C16H19N3O5S	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)[C@@H](C3=CC=C(C=C3)O)N)C(=O)O)C
+drugs	Ampicillin	6249	C16H19N3O4S	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)[C@@H](C3=CC=CC=C3)N)C(=O)O)C
+drugs	Cefalexin	27447	C16H17N3O4S	CC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)[C@@H](C3=CC=CC=C3)N)SC1)C(=O)O
+drugs	Ciprofloxacin	2764	C17H18FN3O3	C1CC1N2C=C(C(=O)C3=CC(=C(C=C32)N4CCNCC4)F)C(=O)O
+drugs	Levofloxacin	149096	C18H20FN3O4	C[C@H]1COC2=C3N1C=C(C(=O)C3=CC(=C2N4CCN(CC4)C)F)C(=O)O
+drugs	Doxycycline	54671203	C22H24N2O8	C[C@@H]1[C@H]2[C@@H]([C@H]3[C@@H](C(=O)C(=C([C@]3(C(=O)C2=C(C4=C1C=CC=C4O)O)O)O)C(=O)N)N(C)C)O
+drugs	Tetracycline	54675776	C22H24N2O8	C[C@@]1([C@H]2C[C@H]3[C@@H](C(=O)C(=C([C@]3(C(=O)C2=C(C4=C1C=CC=C4O)O)O)O)C(=O)N)N(C)C)O
+drugs	Azithromycin	447043	C38H72N2O12	CC[C@@H]1[C@@]([C@@H]([C@H](N(C[C@@H](C[C@@]([C@@H]([C@H]([C@@H]([C@H](C(=O)O1)C)O[C@H]2C[C@@]([C@H]([C@@H](O2)C)O)(C)OC)C)O[C@H]3[C@@H]([C@H](C[C@H](O3)C)N(C)C)O)(C)O)C)C)C)O)(C)O
+drugs	Erythromycin	12560	C37H67NO13	CC[C@@H]1[C@@]([C@@H]([C@H](C(=O)[C@@H](C[C@@]([C@@H]([C@H]([C@@H]([C@H](C(=O)O1)C)O[C@H]2C[C@@]([C@H]([C@@H](O2)C)O)(C)OC)C)O[C@H]3[C@@H]([C@H](C[C@H](O3)C)N(C)C)O)(C)O)C)C)O)(C)O
+drugs	Vancomycin	14969	C66H75Cl2N9O24	C[C@H]1[C@H]([C@@](C[C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2OC3=C4C=C5C=C3OC6=C(C=C(C=C6)[C@H]([C@H](C(=O)N[C@H](C(=O)N[C@H]5C(=O)N[C@@H]7C8=CC(=C(C=C8)O)C9=C(C=C(C=C9O)O)[C@H](NC(=O)[C@H]([C@@H](C1=CC(=C(O4)C=C1)Cl)O)NC7=O)C(=O)O)CC(=O)N)NC(=O)[C@@H](CC(C)C)NC)O)Cl)CO)O)O)(C)N)O
+drugs	Metronidazole	4173	C6H9N3O3	CC1=NC=C(N1CCO)[N+](=O)[O-]
+drugs	Isoniazid	3767	C6H7N3O	C1=CN=CC=C1C(=O)NN
+drugs	Rifampicin	135398735	C43H58N4O12	C[C@H]1/C=C/C=C(\C(=O)NC2=C(C(=C3C(=C2O)C(=C(C4=C3C(=O)[C@](O4)(O/C=C/[C@@H]([C@H]([C@H]([C@@H]([C@@H]([C@@H]([C@H]1O)C)O)C)OC(=O)C)C)OC)C)C)O)O)/C=N/N5CCN(CC5)C)/C
+drugs	Fluconazole	3365	C13H12F2N6O	C1=CC(=C(C=C1F)F)C(CN2C=NC=N2)(CN3C=NC=N3)O
+drugs	Acyclovir	135398513	C8H11N5O3	C1=NC2=C(N1COCCO)N=C(NC2=O)N
+drugs	Oseltamivir	65028	C16H28N2O4	CCC(CC)O[C@@H]1C=C(C[C@@H]([C@H]1NC(=O)C)N)C(=O)OCC
+drugs	Remdesivir	121304016	C27H35N6O8P	CCC(CC)COC(=O)[C@H](C)N[P@](=O)(OC[C@@H]1[C@H]([C@H]([C@](O1)(C#N)C2=CC=C3N2N=CN=C3N)O)O)OC4=CC=CC=C4
+drugs	Zidovudine	35370	C10H13N5O4	CC1=CN(C(=O)NC1=O)[C@H]2C[C@@H]([C@H](O2)CO)N=[N+]=[N-]
+drugs	Metformin	4091	C4H11N5	CN(C)C(=N)N=C(N)N
+drugs	Glibenclamide	3488	C23H28ClN3O5S	COC1=C(C=C(C=C1)Cl)C(=O)NCCC2=CC=C(C=C2)S(=O)(=O)NC(=O)NC3CCCCC3
+drugs	Sitagliptin	4369359	C16H15F6N5O	C1CN2C(=NN=C2C(F)(F)F)CN1C(=O)C[C@@H](CC3=CC(=C(C=C3F)F)F)N
+drugs	Atorvastatin	60823	C33H35FN2O5	CC(C)C1=C(C(=C(N1CC[C@H](C[C@H](CC(=O)O)O)O)C2=CC=C(C=C2)F)C3=CC=CC=C3)C(=O)NC4=CC=CC=C4
+drugs	Simvastatin	54454	C25H38O5	CCC(C)(C)C(=O)O[C@H]1C[C@H](C=C2[C@H]1[C@H]([C@H](C=C2)C)CC[C@@H]3C[C@H](CC(=O)O3)O)C
+drugs	Rosuvastatin	446157	C22H28FN3O6S	CC(C)C1=NC(=NC(=C1/C=C/[C@H](C[C@H](CC(=O)O)O)O)C2=CC=C(C=C2)F)N(C)S(=O)(=O)C
+drugs	Lisinopril	5362119	C21H31N3O5	C1C[C@H](N(C1)C(=O)[C@H](CCCCN)N[C@@H](CCC2=CC=CC=C2)C(=O)O)C(=O)O
+drugs	Captopril	44093	C9H15NO3S	C[C@H](CS)C(=O)N1CCC[C@H]1C(=O)O
+drugs	Enalapril	5388962	C20H28N2O5	CCOC(=O)[C@H](CCC1=CC=CC=C1)N[C@@H](C)C(=O)N2CCC[C@H]2C(=O)O
+drugs	Losartan	3961	C22H23ClN6O	CCCCC1=NC(=C(N1CC2=CC=C(C=C2)C3=CC=CC=C3C4=NNN=N4)CO)Cl
+drugs	Amlodipine	2162	C20H25ClN2O5	CCOC(=O)C1=C(NC(=C(C1C2=CC=CC=C2Cl)C(=O)OC)C)COCCN
+drugs	Nifedipine	4485	C17H18N2O6	CC1=C(C(C(=C(N1)C)C(=O)OC)C2=CC=CC=C2[N+](=O)[O-])C(=O)OC
+drugs	Propranolol	4946	C16H21NO2	CC(C)NCC(COC1=CC=CC2=CC=CC=C21)O
+drugs	Metoprolol	4171	C15H25NO3	CC(C)NCC(COC1=CC=C(C=C1)CCOC)O
+drugs	Atenolol	2249	C14H22N2O3	CC(C)NCC(COC1=CC=C(C=C1)CC(=O)N)O
+drugs	Furosemide	3440	C12H11ClN2O5S	C1=COC(=C1)CNC2=CC(=C(C=C2C(=O)O)S(=O)(=O)N)Cl
+drugs	Hydrochlorothiazide	3639	C7H8ClN3O4S2	C1NC2=CC(=C(C=C2S(=O)(=O)N1)S(=O)(=O)N)Cl
+drugs	Spironolactone	5833	C24H32O4S	CC(=O)S[C@@H]1CC2=CC(=O)CC[C@@]2([C@@H]3[C@@H]1[C@@H]4CC[C@]5([C@]4(CC3)C)CCC(=O)O5)C
+drugs	Digoxin	2724385	C41H64O14	C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@@H]2[C@H](O[C@H](C[C@@H]2O)O[C@@H]3[C@H](O[C@H](C[C@@H]3O)O[C@H]4CC[C@]5([C@@H](C4)CC[C@@H]6[C@@H]5C[C@H]([C@]7([C@@]6(CC[C@@H]7C8=CC(=O)OC8)O)C)O)C)C)C)O)O
+drugs	Warfarin	54678486	C19H16O4	CC(=O)CC(C1=CC=CC=C1)C2=C(C3=CC=CC=C3OC2=O)O
+drugs	Clopidogrel	60606	C16H16ClNO2S	COC(=O)[C@H](C1=CC=CC=C1Cl)N2CCC3=C(C2)C=CS3
+drugs	Omeprazole	4594	C17H19N3O3S	CC1=CN=C(C(=C1OC)C)CS(=O)C2=NC3=C(N2)C=C(C=C3)OC
+drugs	Esomeprazole	9568614	C17H19N3O3S	CC1=CN=C(C(=C1OC)C)C[S@](=O)C2=NC3=C(N2)C=C(C=C3)OC
+drugs	Ranitidine	3001055	C13H22N4O3S	CN/C(=C\[N+](=O)[O-])/NCCSCC1=CC=C(O1)CN(C)C
+drugs	Loratadine	3957	C22H23ClN2O2	CCOC(=O)N1CCC(=C2C3=C(CCC4=C2N=CC=C4)C=C(C=C3)Cl)CC1
+drugs	Cetirizine	2678	C21H25ClN2O3	C1CN(CCN1CCOCC(=O)O)C(C2=CC=CC=C2)C3=CC=C(C=C3)Cl
+drugs	Diphenhydramine	3100	C17H21NO	CN(C)CCOC(C1=CC=CC=C1)C2=CC=CC=C2
+drugs	Salbutamol	2083	C13H21NO3	CC(C)(C)NCC(C1=CC(=C(C=C1)O)CO)O
+drugs	Montelukast	5281040	C35H36ClNO3S	CC(C)(C1=CC=CC=C1CC[C@H](C2=CC=CC(=C2)/C=C/C3=NC4=C(C=CC(=C4)Cl)C=C3)SCC5(CC5)CC(=O)O)O
+drugs	Prednisone	5865	C21H26O5	C[C@]12CC(=O)[C@H]3[C@H]([C@@H]1CC[C@@]2(C(=O)CO)O)CCC4=CC(=O)C=C[C@]34C
+drugs	Dexamethasone	5743	C22H29FO5	C[C@@H]1C[C@H]2[C@@H]3CCC4=CC(=O)C=C[C@@]4([C@]3([C@H](C[C@@]2([C@]1(C(=O)CO)O)C)O)F)C
+drugs	Hydrocortisone	5754	C21H30O5	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2[C@H](C[C@]4([C@H]3CC[C@@]4(C(=O)CO)O)C)O
+drugs	Fluoxetine	3386	C17H18F3NO	CNCCC(C1=CC=CC=C1)OC2=CC=C(C=C2)C(F)(F)F
+drugs	Sertraline	68617	C17H17Cl2N	CN[C@H]1CC[C@H](C2=CC=CC=C12)C3=CC(=C(C=C3)Cl)Cl
+drugs	Citalopram	2771	C20H21FN2O	CN(C)CCCC1(C2=C(CO1)C=C(C=C2)C#N)C3=CC=C(C=C3)F
+drugs	Venlafaxine	5656	C17H27NO2	CN(C)CC(C1=CC=C(C=C1)OC)C2(CCCCC2)O
+drugs	Bupropion	444	C13H18ClNO	CC(C(=O)C1=CC(=CC=C1)Cl)NC(C)(C)C
+drugs	Amitriptyline	2160	C20H23N	CN(C)CCC=C1C2=CC=CC=C2CCC3=CC=CC=C31
+drugs	Diazepam	3016	C16H13ClN2O	CN1C(=O)CN=C(C2=C1C=CC(=C2)Cl)C3=CC=CC=C3
+drugs	Alprazolam	2118	C17H13ClN4	CC1=NN=C2N1C3=C(C=C(C=C3)Cl)C(=NC2)C4=CC=CC=C4
+drugs	Lorazepam	3958	C15H10Cl2N2O2	C1=CC=C(C(=C1)C2=NC(C(=O)NC3=C2C=C(C=C3)Cl)O)Cl
+drugs	Zolpidem	5732	C19H21N3O	CC1=CC=C(C=C1)C2=C(N3C=C(C=CC3=N2)C)CC(=O)N(C)C
+drugs	Haloperidol	3559	C21H23ClFNO2	C1CN(CCC1(C2=CC=C(C=C2)Cl)O)CCCC(=O)C3=CC=C(C=C3)F
+drugs	Olanzapine	135398745	C17H20N4S	CC1=CC2=C(S1)NC3=CC=CC=C3N=C2N4CCN(CC4)C
+drugs	Risperidone	5073	C23H27FN4O2	CC1=C(C(=O)N2CCCCC2=N1)CCN3CCC(CC3)C4=NOC5=C4C=CC(=C5)F
+drugs	Quetiapine	5002	C21H25N3O2S	C1CN(CCN1CCOCCO)C2=NC3=CC=CC=C3SC4=CC=CC=C42
+drugs	Lithium carbonate	11125	CLi2O3	[Li+].[Li+].C(=O)([O-])[O-]
+drugs	Valproic acid	3121	C8H16O2	CCCC(CCC)C(=O)O
+drugs	Carbamazepine	2554	C15H12N2O	C1=CC=C2C(=C1)C=CC3=CC=CC=C3N2C(=O)N
+drugs	Lamotrigine	3878	C9H7Cl2N5	C1=CC(=C(C(=C1)Cl)Cl)C2=C(N=C(N=N2)N)N
+drugs	Levetiracetam	5284583	C8H14N2O2	CC[C@@H](C(=O)N)N1CCCC1=O
+drugs	Gabapentin	3446	C9H17NO2	C1CCC(CC1)(CC(=O)O)CN
+drugs	Pregabalin	5486971	C8H17NO2	CC(C)C[C@@H](CC(=O)O)CN
+drugs	Levodopa	6047	C9H11NO4	C1=CC(=C(C=C1C[C@@H](C(=O)O)N)O)O
+drugs	Donepezil	3152	C24H29NO3	COC1=C(C=C2C(=C1)CC(C2=O)CC3CCN(CC3)CC4=CC=CC=C4)OC
+drugs	Memantine	4054	C12H21N	CC12CC3CC(C1)(CC(C3)(C2)N)C
+drugs	Sildenafil	135398744	C22H30N6O4S	CCCC1=NN(C2=C1N=C(NC2=O)C3=C(C=CC(=C3)S(=O)(=O)N4CCN(CC4)C)OCC)C
+drugs	Tadalafil	110635	C22H19N3O4	CN1CC(=O)N2[C@@H](C1=O)CC3=C([C@H]2C4=CC5=C(C=C4)OCO5)NC6=CC=CC=C36
+drugs	Methotrexate	126941	C20H22N8O5	CN(CC1=CN=C2C(=N1)C(=NC(=N2)N)N)C3=CC=C(C=C3)C(=O)N[C@@H](CCC(=O)O)C(=O)O
+drugs	Cisplatin	5702198	Cl2H6N2Pt	N.N.Cl[Pt]Cl
+drugs	Doxorubicin	31703	C27H29NO11	C[C@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2C[C@@](CC3=C2C(=C4C(=C3O)C(=O)C5=C(C4=O)C(=CC=C5)OC)O)(C(=O)CO)O)N)O
+drugs	Paclitaxel	36314	C47H51NO14	CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1OC(=O)[C@@H]([C@H](C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C
+drugs	Tamoxifen	2733526	C26H29NO	CC/C(=C(\C1=CC=CC=C1)/C2=CC=C(C=C2)OCCN(C)C)/C3=CC=CC=C3
+drugs	Imatinib	5291	C29H31N7O	CC1=C(C=C(C=C1)NC(=O)C2=CC=C(C=C2)CN3CCN(CC3)C)NC4=NC=CC(=N4)C5=CN=CC=C5
+drugs	5-fluorouracil	3385	C4H3FN2O2	C1=C(C(=O)NC(=O)N1)F
+drugs	Hydroxychloroquine	3652	C18H26ClN3O	CCN(CCCC(C)NC1=C2C=CC(=CC2=NC=C1)Cl)CCO
+drugs	Chloroquine	2719	C18H26ClN3	CCN(CC)CCCC(C)NC1=C2C=CC(=CC2=NC=C1)Cl
+drugs	Quinine	3034034	C20H24N2O2	COC1=CC2=C(C=CN=C2C=C1)[C@H]([C@@H]3C[C@@H]4CCN3C[C@@H]4C=C)O
+drugs	Artemisinin	68827	C15H22O5	C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C
+drugs	Levothyroxine	5819	C15H11I4NO4	C1=C(C=C(C(=C1I)OC2=CC(=C(C(=C2)I)O)I)I)C[C@@H](C(=O)O)N
+drugs	Allopurinol	135401907	C5H4N4O	C1=NNC2=C1C(=O)NC=N2
+drugs	Colchicine	6167	C22H25NO6	CC(=O)N[C@H]1CCC2=CC(=C(C(=C2C3=CC=C(C(=O)C=C13)OC)OC)OC)OC
+drugs	Ketamine	3821	C13H16ClNO	CNC1(CCCCC1=O)C2=CC=CC=C2Cl
+drugs	Lidocaine	3676	C14H22N2O	CCN(CC)CC(=O)NC1=C(C=CC=C1C)C
+drugs	Propofol	4943	C12H18O	CC(C)C1=C(C(=CC=C1)C(C)C)O
+drugs	Sevoflurane	5206	C4H3F7O	C(OC(C(F)(F)F)C(F)(F)F)F
+drugs	Atropine	174174	C17H23NO3	CN1[C@@H]2CC[C@H]1CC(C2)OC(=O)C(CO)C3=CC=CC=C3
+drugs	Scopolamine	3000322	C17H21NO4	CN1[C@@H]2CC(C[C@H]1[C@H]3[C@@H]2O3)OC(=O)[C@H](CO)C4=CC=CC=C4
+drugs	Epinephrine	5816	C9H13NO3	CNC[C@@H](C1=CC(=C(C=C1)O)O)O
+drugs	Adrenochrome	5898	C9H9NO3	CN1CC(C2=CC(=O)C(=O)C=C21)O
+drugs	Melatonin	896	C13H16N2O2	CC(=O)NCCC1=CNC2=C1C=C(C=C2)OC
+drugs	Modafinil	4236	C15H15NO2S	C1=CC=C(C=C1)C(C2=CC=CC=C2)S(=O)CC(=O)N
+drugs	Methylphenidate	4158	C14H19NO2	COC(=O)C(C1CCCCN1)C2=CC=CC=C2
+drugs	Amphetamine	3007	C9H13N	CC(CC1=CC=CC=C1)N
+natural_products	Capsaicin	1548943	C18H27NO3	CC(C)/C=C/CCCCC(=O)NCC1=CC(=C(C=C1)O)OC
+natural_products	Curcumin	969516	C21H20O6	COC1=C(C=CC(=C1)/C=C/C(=O)CC(=O)/C=C/C2=CC(=C(C=C2)O)OC)O
+natural_products	Resveratrol	445154	C14H12O3	C1=CC(=CC=C1/C=C/C2=CC(=CC(=C2)O)O)O
+natural_products	Quercetin	5280343	C15H10O7	C1=CC(=C(C=C1C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O)O)O
+natural_products	Catechin	9064	C15H14O6	C1[C@@H]([C@H](OC2=CC(=CC(=C21)O)O)C3=CC(=C(C=C3)O)O)O
+natural_products	Epigallocatechin gallate	65064	C22H18O11	C1[C@H]([C@H](OC2=CC(=CC(=C21)O)O)C3=CC(=C(C(=C3)O)O)O)OC(=O)C4=CC(=C(C(=C4)O)O)O
+natural_products	Theobromine	5429	C7H8N4O2	CN1C=NC2=C1C(=O)NC(=O)N2C
+natural_products	Vanillin	1183	C8H8O3	COC1=C(C=CC(=C1)C=O)O
+natural_products	Cinnamaldehyde	637511	C9H8O	C1=CC=C(C=C1)/C=C/C=O
+natural_products	Eugenol	3314	C10H12O2	COC1=C(C=CC(=C1)CC=C)O
+natural_products	Menthol	1254	C10H20O	CC1CCC(C(C1)O)C(C)C
+natural_products	Camphor	2537	C10H16O	CC1(C2CCC1(C(=O)C2)C)C
+natural_products	Limonene	22311	C10H16	CC1=CCC(CC1)C(=C)C
+natural_products	Alpha-pinene	6654	C10H16	CC1=CCC2CC1C2(C)C
+natural_products	Linalool	6549	C10H18O	CC(=CCCC(C)(C=C)O)C
+natural_products	Geraniol	637566	C10H18O	CC(=CCC/C(=C/CO)/C)C
+natural_products	Citral	638011	C10H16O	CC(=CCC/C(=C/C=O)/C)C
+natural_products	Carvone	7439	C10H14O	CC1=CCC(CC1=O)C(=C)C
+natural_products	Thymol	6989	C10H14O	CC1=CC(=C(C=C1)C(C)C)O
+natural_products	Piperine	638024	C17H19NO3	C1CCN(CC1)C(=O)/C=C/C=C/C2=CC3=C(C=C2)OCO3
+natural_products	Gingerol	442793	C17H26O4	CCCCC[C@@H](CC(=O)CCC1=CC(=C(C=C1)O)OC)O
+natural_products	Allicin	65036	C6H10OS2	C=CCSS(=O)CC=C
+natural_products	Salicylic acid	338	C7H6O3	C1=CC=C(C(=C1)C(=O)O)O
+natural_products	Tannic acid	16129778	C76H52O46	C1=C(C=C(C(=C1O)O)O)C(=O)OC2=CC(=CC(=C2O)O)C(=O)OC[C@@H]3[C@H]([C@@H]([C@H]([C@@H](O3)OC(=O)C4=CC(=C(C(=C4)OC(=O)C5=CC(=C(C(=C5)O)O)O)O)O)OC(=O)C6=CC(=C(C(=C6)OC(=O)C7=CC(=C(C(=C7)O)O)O)O)O)OC(=O)C8=CC(=C(C(=C8)OC(=O)C9=CC(=C(C(=C9)O)O)O)O)O)OC(=O)C1=CC(=C(C(=C1)OC(=O)C1=CC(=C(C(=C1)O)O)O)O)O
+natural_products	Lycopene	446925	C40H56	CC(=CCC/C(=C/C=C/C(=C/C=C/C(=C/C=C/C=C(/C=C/C=C(/C=C/C=C(/CCC=C(C)C)\C)\C)\C)/C)/C)/C)C
+natural_products	Astaxanthin	5281224	C40H52O4	CC1=C(C(C[C@@H](C1=O)O)(C)C)/C=C/C(=C/C=C/C(=C/C=C/C=C(/C=C/C=C(/C=C/C2=C(C(=O)[C@H](CC2(C)C)O)C)\C)\C)/C)/C
+natural_products	Chlorophyll a	12085802	C55H72MgN4O5	CCC1=C(C2=NC1=CC3=C(C4=C([N-]3)C(=C5[C@H]([C@@H](C(=N5)C=C6C(=C(C(=C2)[N-]6)C=C)C)C)CCC(=O)OC/C=C(\C)/CCC[C@H](C)CCC[C@H](C)CCCC(C)C)[C@H](C4=O)C(=O)OC)C)C.[Mg+2]
+natural_products	Anthocyanin	145858	C15H11O+	C1=CC=C(C=C1)C2=[O+]C3=CC=CC=C3C=C2
+natural_products	Nicotine	89594	C10H14N2	CN1CCC[C@H]1C2=CN=CC=C2
+natural_products	Cocaine	446220	C17H21NO4	CN1[C@H]2CC[C@@H]1[C@H]([C@H](C2)OC(=O)C3=CC=CC=C3)C(=O)OC
+natural_products	Strychnine	441071	C21H22N2O2	C1CN2CC3=CCO[C@H]4CC(=O)N5[C@H]6[C@H]4[C@H]3C[C@H]2[C@@]61C7=CC=CC=C75
+natural_products	Atropine	174174	C17H23NO3	CN1[C@@H]2CC[C@H]1CC(C2)OC(=O)C(CO)C3=CC=CC=C3
+natural_products	Ephedrine	9294	C10H15NO	C[C@@H]([C@@H](C1=CC=CC=C1)O)NC
+natural_products	Psilocybin	10624	C12H17N2O4P	CN(C)CCC1=CNC2=C1C(=CC=C2)OP(=O)(O)O
+natural_products	Mescaline	4076	C11H17NO3	COC1=CC(=CC(=C1OC)OC)CCN
+natural_products	Tetrahydrocannabinol	16078	C21H30O2	CCCCCC1=CC(=C2[C@@H]3C=C(CC[C@H]3C(OC2=C1)(C)C)C)O
+natural_products	Cannabidiol	644019	C21H30O2	CCCCCC1=CC(=C(C(=C1)O)[C@@H]2C=C(CC[C@H]2C(=C)C)C)O
+natural_products	Solanine	30185	C45H73NO15	C[C@H]1CC[C@@H]2[C@H]([C@H]3[C@@H](N2C1)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC=C6[C@@]5(CC[C@@H](C6)O[C@H]7[C@@H]([C@H]([C@H]([C@H](O7)CO)O)O[C@H]8[C@@H]([C@H]([C@@H]([C@H](O8)CO)O)O)O)O[C@@H]9[C@@H]([C@@H]([C@H]([C@@H](O9)C)O)O)O)C)C)C
+natural_products	Coumarin	323	C9H6O2	C1=CC=C2C(=C1)C=CC(=O)O2
+natural_products	Indigo	10215	C16H10N2O2	C1=CC=C2C(=C1)C(=C(N2)C3=NC4=CC=CC=C4C3=O)O
+natural_products	Rotenone	6758	C23H22O6	CC(=C)[C@H]1CC2=C(O1)C=CC3=C2O[C@@H]4COC5=CC(=C(C=C5[C@@H]4C3=O)OC)OC
+natural_products	Pyrethrin I	5281045	C21H28O3	CC1=C(C(=O)C[C@@H]1OC(=O)[C@@H]2[C@H](C2(C)C)C=C(C)C)C/C=C\C=C
+natural_products	Artemisinin	68827	C15H22O5	C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C
+natural_products	Taxol	36314	C47H51NO14	CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1OC(=O)[C@@H]([C@H](C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C
+natural_products	Morphine	5288826	C17H19NO3	CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)O)O[C@H]3[C@H](C=C4)O
+natural_products	Berberine	2353	C20H18NO4+	COC1=C(C2=C[N+]3=C(C=C2C=C1)C4=CC5=C(C=C4CC3)OCO5)OC
+natural_products	Colchicine	6167	C22H25NO6	CC(=O)N[C@H]1CCC2=CC(=C(C(=C2C3=CC=C(C(=O)C=C13)OC)OC)OC)OC
+natural_products	Digitoxin	441207	C41H64O13	C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@@H]2[C@H](O[C@H](C[C@@H]2O)O[C@@H]3[C@H](O[C@H](C[C@@H]3O)O[C@H]4CC[C@]5([C@@H](C4)CC[C@@H]6[C@@H]5CC[C@]7([C@@]6(CC[C@@H]7C8=CC(=O)OC8)O)C)C)C)C)O)O
+natural_products	Ouabain	439501	C29H44O12	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)O[C@H]2C[C@H]([C@@]3([C@@H]4[C@@H](CC[C@@]3(C2)O)[C@]5(CC[C@@H]([C@]5(C[C@H]4O)C)C6=CC(=O)OC6)O)CO)O)O)O)O
+natural_products	Tetrodotoxin	11174599	C11H17N3O8	C([C@@]1([C@H]2[C@@H]3[C@H](N=C(N[C@@]34[C@@H]([C@@H]1O[C@]([C@H]4O)(O2)O)O)N)O)O)O
+natural_products	Saxitoxin	56947150	C10H17N7O4	C1CN2C(=N[C@H]([C@H]3[C@]2(C1(O)O)NC(=N3)N)COC(=O)N)N
+natural_products	Muscarine	9308	C9H20NO2+	C[C@H]1[C@@H](C[C@H](O1)C[N+](C)(C)C)O
+natural_products	Aflatoxin B1	186907	C17H12O6	COC1=C2C3=C(C(=O)CC3)C(=O)OC2=C4[C@@H]5C=CO[C@@H]5OC4=C1
+natural_products	Penicillin G	5904	C16H18N2O4S	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C
+natural_products	Streptomycin	19649	C21H39N7O12	C[C@H]1[C@@]([C@H]([C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H]([C@@H]([C@H]2O)O)N=C(N)N)O)N=C(N)N)O[C@H]3[C@H]([C@@H]([C@H]([C@@H](O3)CO)O)O)NC)(C=O)O
+natural_products	Chloramphenicol	5959	C11H12Cl2N2O5	C1=CC(=CC=C1[C@H]([C@@H](CO)NC(=O)C(Cl)Cl)O)[N+](=O)[O-]
+natural_products	Geosmin	29746	C12H22O	C[C@H]1CCC[C@@]2([C@@]1(CCCC2)O)C
+natural_products	Skatole	6736	C9H9N	CC1=CNC2=CC=CC=C12
+natural_products	Indole	798	C8H7N	C1=CC=C2C(=C1)C=CN2
+natural_products	Putrescine	1045	C4H12N2	C(CCN)CN
+natural_products	Cadaverine	273	C5H14N2	C(CCN)CCN
+natural_products	Spermidine	1102	C7H19N3	C(CCNCCCN)CN
+natural_products	Spermine	1103	C10H26N4	C(CCNCCCN)CNCCCN
+natural_products	Trimethylamine	1146	C3H9N	CN(C)C
+natural_products	Dimethyl sulfide	1068	C2H6S	CSC
+natural_products	Methanethiol	878	CH4S	CS
+natural_products	Furaneol	19309	C6H8O3	CC1C(=O)C(=C(O1)C)O
+natural_products	Maltol	8369	C6H6O3	CC1=C(C(=O)C=CO1)O
+natural_products	Sotolon	62835	C6H8O3	CC1C(=C(C(=O)O1)O)C
+natural_products	Ethyl butyrate	7762	C6H12O2	CCCC(=O)OCC
+natural_products	Isoamyl acetate	31276	C7H14O2	CC(C)CCOC(=O)C
+natural_products	Benzaldehyde	240	C7H6O	C1=CC=C(C=C1)C=O
+natural_products	Methyl salicylate	4133	C8H8O3	COC(=O)C1=CC=CC=C1O
+natural_products	Nootkatone	1268142	C15H22O	C[C@@H]1CC(=O)C=C2[C@]1(C[C@@H](CC2)C(=C)C)C
+natural_products	Beta-ionone	638014	C13H20O	CC1=C(C(CCC1)(C)C)/C=C/C(=O)C
+natural_products	Damascenone	62775	C13H18O	CC=CC(=O)C1=C(C=CCC1(C)C)C
+natural_products	Rose oxide	27866	C10H18O	CC1CCOC(C1)C=C(C)C
+solvents_reagents	Water	962	H2O	O
+solvents_reagents	Methanol	887	CH4O	CO
+solvents_reagents	Ethanol	702	C2H6O	CCO
+solvents_reagents	1-propanol	1031	C3H8O	CCCO
+solvents_reagents	2-propanol	3776	C3H8O	CC(C)O
+solvents_reagents	1-butanol	263	C4H10O	CCCCO
+solvents_reagents	Tert-butanol	6386	C4H10O	CC(C)(C)O
+solvents_reagents	Acetone	180	C3H6O	CC(=O)C
+solvents_reagents	2-butanone	6569	C4H8O	CCC(=O)C
+solvents_reagents	Ethyl acetate	8857	C4H8O2	CCOC(=O)C
+solvents_reagents	Diethyl ether	3283	C4H10O	CCOCC
+solvents_reagents	Tetrahydrofuran	8028	C4H8O	C1CCOC1
+solvents_reagents	1,4-dioxane	31275	C4H8O2	C1COCCO1
+solvents_reagents	Dichloromethane	6344	CH2Cl2	C(Cl)Cl
+solvents_reagents	Chloroform	6212	CHCl3	C(Cl)(Cl)Cl
+solvents_reagents	Carbon tetrachloride	5943	CCl4	C(Cl)(Cl)(Cl)Cl
+solvents_reagents	Acetonitrile	6342	C2H3N	CC#N
+solvents_reagents	Dimethyl sulfoxide	679	C2H6OS	CS(=O)C
+solvents_reagents	N,N-dimethylformamide	6228	C3H7NO	CN(C)C=O
+solvents_reagents	N-methyl-2-pyrrolidone	13387	C5H9NO	CN1CCCC1=O
+solvents_reagents	Toluene	1140	C7H8	CC1=CC=CC=C1
+solvents_reagents	Benzene	241	C6H6	C1=CC=CC=C1
+solvents_reagents	Hexane	8058	C6H14	CCCCCC
+solvents_reagents	Heptane	8900	C7H16	CCCCCCC
+solvents_reagents	Cyclohexane	8078	C6H12	C1CCCCC1
+solvents_reagents	Pentane	8003	C5H12	CCCCC
+solvents_reagents	Pyridine	1049	C5H5N	C1=CC=NC=C1
+solvents_reagents	Triethylamine	8471	C6H15N	CCN(CC)CC
+solvents_reagents	Diisopropylethylamine	81531	C8H19N	CCN(C(C)C)C(C)C
+solvents_reagents	Acetic anhydride	7918	C4H6O3	CC(=O)OC(=O)C
+solvents_reagents	Acetyl chloride	6367	C2H3ClO	CC(=O)Cl
+solvents_reagents	Thionyl chloride	24386	Cl2OS	O=S(Cl)Cl
+solvents_reagents	Oxalyl chloride	65578	C2Cl2O2	C(=O)(C(=O)Cl)Cl
+solvents_reagents	Benzoyl chloride	7412	C7H5ClO	C1=CC=C(C=C1)C(=O)Cl
+solvents_reagents	Phenol	996	C6H6O	C1=CC=C(C=C1)O
+solvents_reagents	Aniline	6115	C6H7N	C1=CC=C(C=C1)N
+solvents_reagents	Nitrobenzene	7416	C6H5NO2	C1=CC=C(C=C1)[N+](=O)[O-]
+solvents_reagents	Benzoic acid	243	C7H6O2	C1=CC=C(C=C1)C(=O)O
+solvents_reagents	Phthalic anhydride	6811	C8H4O3	C1=CC=C2C(=C1)C(=O)OC2=O
+solvents_reagents	Formaldehyde	712	CH2O	C=O
+solvents_reagents	Acetaldehyde	177	C2H4O	CC=O
+solvents_reagents	Glutaraldehyde	3485	C5H8O2	C(CC=O)CC=O
+solvents_reagents	Ethylene glycol	174	C2H6O2	C(CO)O
+solvents_reagents	Propylene glycol	1030	C3H8O2	CC(CO)O
+solvents_reagents	Glycerol	753	C3H8O3	C(C(CO)O)O
+solvents_reagents	Ethylene oxide	6354	C2H4O	C1CO1
+solvents_reagents	Acrylonitrile	7855	C3H3N	C=CC#N
+solvents_reagents	Styrene	7501	C8H8	C=CC1=CC=CC=C1
+solvents_reagents	Vinyl chloride	6338	C2H3Cl	C=CCl
+solvents_reagents	Methyl methacrylate	6658	C5H8O2	CC(=C)C(=O)OC
+solvents_reagents	Caprolactam	7768	C6H11NO	C1CCC(=O)NCC1
+solvents_reagents	Adipic acid	196	C6H10O4	C(CCC(=O)O)CC(=O)O
+solvents_reagents	Hexamethylenediamine	16402	C6H16N2	C(CCCN)CCN
+solvents_reagents	Terephthalic acid	7489	C8H6O4	C1=CC(=CC=C1C(=O)O)C(=O)O
+solvents_reagents	Bisphenol A	6623	C15H16O2	CC(C)(C1=CC=C(C=C1)O)C2=CC=C(C=C2)O
+solvents_reagents	Urea	1176	CH4N2O	C(=O)(N)N
+solvents_reagents	Guanidine	3520	CH5N3	C(=N)(N)N
+solvents_reagents	Imidazole	795	C3H4N2	C1=CN=CN1
+solvents_reagents	Pyrrole	8027	C4H5N	C1=CNC=C1
+solvents_reagents	Furan	8029	C4H4O	C1=COC=C1
+solvents_reagents	Thiophene	8030	C4H4S	C1=CSC=C1
+solvents_reagents	Naphthalene	931	C10H8	C1=CC=C2C=CC=CC2=C1
+solvents_reagents	Anthracene	8418	C14H10	C1=CC=C2C=C3C=CC=CC3=CC2=C1
+solvents_reagents	Phenanthrene	995	C14H10	C1=CC=C2C(=C1)C=CC3=CC=CC=C32
+solvents_reagents	Pyrene	31423	C16H10	C1=CC2=C3C(=C1)C=CC4=CC=CC(=C43)C=C2
+solvents_reagents	Biphenyl	7095	C12H10	C1=CC=C(C=C1)C2=CC=CC=C2
+solvents_reagents	4-dimethylaminopyridine	14284	C7H10N2	CN(C)C1=CC=NC=C1
+solvents_reagents	Trifluoroacetic acid	6422	C2HF3O2	C(=O)(C(F)(F)F)O
+solvents_reagents	Methanesulfonic acid	6395	CH4O3S	CS(=O)(=O)O
+solvents_reagents	p-toluenesulfonic acid	6101	C7H8O3S	CC1=CC=C(C=C1)S(=O)(=O)O
+solvents_reagents	Sodium borohydride	4311764	BH4Na	[BH4-].[Na+]
+solvents_reagents	Lithium aluminium hydride	28112	AlH4Li	[Li+].[AlH4-]
+solvents_reagents	n-butyllithium	53627823	C4H9Li	[Li].CCC[CH2]
+solvents_reagents	EDTA	6049	C10H16N2O8	C(CN(CC(=O)O)CC(=O)O)N(CC(=O)O)CC(=O)O
+solvents_reagents	Tris(hydroxymethyl)aminomethane	6503	C4H11NO3	C(C(CO)(CO)N)O
+solvents_reagents	HEPES	23831	C8H18N2O4S	C1CN(CCN1CCO)CCS(=O)(=O)O
+solvents_reagents	Dithiothreitol	439196	C4H10O2S2	C([C@@H]([C@H](CS)O)O)S
+solvents_reagents	2-mercaptoethanol	1567	C2H6OS	C(CS)O
+solvents_reagents	Sodium dodecyl sulfate	3423265	C12H25NaO4S	CCCCCCCCCCCCOS(=O)(=O)[O-].[Na+]
+solvents_reagents	Triton X-100	5590	C16H26O2	CC(C)(C)CC(C)(C)C1=CC=C(C=C1)OCCO
+solvents_reagents	Ninhydrin	10236	C9H6O4	C1=CC=C2C(=C1)C(=O)C(C2=O)(O)O
+solvents_reagents	Phenolphthalein	4764	C20H14O4	C1=CC=C2C(=C1)C(=O)OC2(C3=CC=C(C=C3)O)C4=CC=C(C=C4)O
+solvents_reagents	Methyl orange	23673835	C14H14N3NaO3S	CN(C)C1=CC=C(C=C1)N=NC2=CC=C(C=C2)S(=O)(=O)[O-].[Na+]
+solvents_reagents	Bromothymol blue	6450	C27H28Br2O5S	CC1=C(C=C(C(=C1Br)O)C(C)C)C2(C3=CC=CC=C3S(=O)(=O)O2)C4=C(C(=C(C(=C4)C(C)C)O)Br)C
+solvents_reagents	Fluorescein	16850	C20H12O5	C1=CC=C2C(=C1)C(=O)OC23C4=C(C=C(C=C4)O)OC5=C3C=CC(=C5)O
+solvents_reagents	Rhodamine B	6694	C28H31ClN2O3	CCN(CC)C1=CC2=C(C=C1)C(=C3C=CC(=[N+](CC)CC)C=C3O2)C4=CC=CC=C4C(=O)O.[Cl-]
+solvents_reagents	Ethidium bromide	14710	C21H20BrN3	CC[N+]1=C2C=C(C=CC2=C3C=CC(=CC3=C1C4=CC=CC=C4)N)N.[Br-]
+solvents_reagents	DAPI	2954	C16H15N5	C1=CC(=CC=C1C2=CC3=C(N2)C=C(C=C3)C(=N)N)C(=N)N
+solvents_reagents	Coomassie brilliant blue	61363	C47H48N3NaO7S2	CCN(CC1=CC(=CC=C1)S(=O)(=O)[O-])C2=CC(=C(C=C2)C(=C3C=CC(=[N+](CC)CC4=CC(=CC=C4)S(=O)(=O)[O-])C=C3C)C5=CC=C(C=C5)NC6=CC=C(C=C6)OCC)C.[Na+]
+inorganic	Hydrogen	783	H2	[HH]
+inorganic	Oxygen	977	O2	O=O
+inorganic	Nitrogen	947	N2	N#N
+inorganic	Ozone	24823	O3	[O-][O+]=O
+inorganic	Carbon dioxide	280	CO2	C(=O)=O
+inorganic	Carbon monoxide	281	CO	[C-]#[O+]
+inorganic	Nitrous oxide	948	N2O	[N-]=[N+]=O
+inorganic	Nitrogen dioxide	3032552	NO2	N(=O)[O]
+inorganic	Sulfur dioxide	1119	O2S	O=S=O
+inorganic	Sulfur trioxide	24682	O3S	O=S(=O)=O
+inorganic	Hydrogen sulfide	402	H2S	S
+inorganic	Ammonia	222	H3N	N
+inorganic	Hydrazine	9321	H4N2	NN
+inorganic	Hydrogen peroxide	784	H2O2	OO
+inorganic	Hydrogen chloride	313	ClH	Cl
+inorganic	Hydrogen fluoride	14917	FH	F
+inorganic	Hydrogen cyanide	768	CHN	C#N
+inorganic	Sulfuric acid	1118	H2O4S	OS(=O)(=O)O
+inorganic	Nitric acid	944	HNO3	[N+](=O)(O)[O-]
+inorganic	Phosphoric acid	1004	H3O4P	OP(=O)(O)O
+inorganic	Carbonic acid	767	CH2O3	C(=O)(O)O
+inorganic	Boric acid	7628	BH3O3	B(O)(O)O
+inorganic	Perchloric acid	24247	ClHO4	OCl(=O)(=O)=O
+inorganic	Hypochlorous acid	24341	ClHO	OCl
+inorganic	Sodium chloride	5234	ClNa	[Na+].[Cl-]
+inorganic	Potassium chloride	4873	ClK	[Cl-].[K+]
+inorganic	Calcium chloride	5284359	CaCl2	[Cl-].[Cl-].[Ca+2]
+inorganic	Magnesium chloride	5360315	Cl2Mg	[Mg+2].[Cl-].[Cl-]
+inorganic	Sodium hydroxide	14798	HNaO	[OH-].[Na+]
+inorganic	Potassium hydroxide	14797	HKO	[OH-].[K+]
+inorganic	Calcium hydroxide	6093208	CaH2O2	[OH-].[OH-].[Ca+2]
+inorganic	Sodium bicarbonate	516892	CHNaO3	C(=O)(O)[O-].[Na+]
+inorganic	Sodium carbonate	10340	CNa2O3	C(=O)([O-])[O-].[Na+].[Na+]
+inorganic	Calcium carbonate	10112	CCaO3	C(=O)([O-])[O-].[Ca+2]
+inorganic	Ammonium chloride	25517	ClH4N	[NH4+].[Cl-]
+inorganic	Ammonium nitrate	22985	H4N2O3	[NH4+].[N+](=O)([O-])[O-]
+inorganic	Potassium nitrate	24434	KNO3	[N+](=O)([O-])[O-].[K+]
+inorganic	Potassium permanganate	516875	KMnO4	[O-][Mn](=O)(=O)=O.[K+]
+inorganic	Potassium dichromate	24502	Cr2K2O7	[O-][Cr](=O)(=O)O[Cr](=O)(=O)[O-].[K+].[K+]
+inorganic	Copper(II) sulfate	24462	CuO4S	[O-]S(=O)(=O)[O-].[Cu+2]
+inorganic	Iron(III) chloride	24380	Cl3Fe	Cl[Fe](Cl)Cl
+inorganic	Iron(II) sulfate	24393	FeO4S	[O-]S(=O)(=O)[O-].[Fe+2]
+inorganic	Silver nitrate	24470	AgNO3	[N+](=O)([O-])[O-].[Ag+]
+inorganic	Zinc chloride	5727	Cl2Zn	Cl[Zn]Cl
+inorganic	Sodium hypochlorite	23665760	ClNaO	[O-]Cl.[Na+]
+inorganic	Sodium thiosulfate	24477	Na2O3S2	[O-]S(=O)(=S)[O-].[Na+].[Na+]
+inorganic	Sodium sulfate	24436	Na2O4S	[O-]S(=O)(=O)[O-].[Na+].[Na+]
+inorganic	Silicon dioxide	24261	O2Si	O=[Si]=O
+inorganic	Titanium dioxide	26042	O2Ti	O=[Ti]=O
+inorganic	Aluminium oxide	9989226	Al2O3	[O-2].[O-2].[O-2].[Al+3].[Al+3]
+inorganic	Magnesium sulfate	24083	MgO4S	[O-]S(=O)(=O)[O-].[Mg+2]
+inorganic	Sodium fluoride	5235	FNa	[F-].[Na+]
+inorganic	Potassium iodide	4875	IK	[K+].[I-]
+inorganic	Lithium chloride	433294	ClLi	[Li+].[Cl-]
+inorganic	Methane	297	CH4	C
+inorganic	Ethane	6324	C2H6	CC
+inorganic	Propane	6334	C3H8	CCC
+inorganic	Butane	7843	C4H10	CCCC
+inorganic	Ethylene	6325	C2H4	C=C
+inorganic	Acetylene	6326	C2H2	C#C
+inorganic	Chlorine	24526	Cl2	ClCl
+inorganic	Bromine	24408	Br2	BrBr
+inorganic	Iodine	807	I2	II
+inorganic	Fluorine	24524	F2	FF
+inorganic	Phosphine	24404	H3P	P
+inorganic	Silane	23953	H4Si	[SiH4]
+inorganic	Sulfur hexafluoride	17358	F6S	FS(F)(F)(F)(F)F
+inorganic	Xenon difluoride	83674	F2Xe	F[Xe]F
+vitamins	Ubiquinone (CoQ10)	5281915	C59H90O4	CC1=C(C(=O)C(=C(C1=O)OC)OC)C/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CCC=C(C)C
+neurotransmitters_hormones	Vasopressin	644077	C46H65N15O12S2	C1C[C@H](N(C1)C(=O)[C@@H]2CSSC[C@@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N2)CC(=O)N)CCC(=O)N)CC3=CC=CC=C3)CC4=CC=C(C=C4)O)N)C(=O)N[C@@H](CCCN=C(N)N)C(=O)NCC(=O)N
+lipids	Docosahexaenoic acid (DHA)	445580	C22H32O2	CC/C=C\C/C=C\C/C=C\C/C=C\C/C=C\C/C=C\CCC(=O)O
+lipids	Phosphatidylcholine (DPPC)	452110	C40H80NO8P	CCCCCCCCCCCCCCCC(=O)OC[C@H](COP(=O)([O-])OCC[N+](C)(C)C)OC(=O)CCCCCCCCCCCCCCC
+lipids	Sphingomyelin (C16)	9939941	C39H79N2O6P	CCCCCCCCCCCCCCCC(=O)N[C@@H](COP(=O)([O-])OCC[N+](C)(C)C)[C@@H](/C=C/CCCCCCCCCCCCC)O
+drugs	Ivermectin (B1a)	6321424	C48H74O14	CC[C@H](C)[C@@H]1[C@H](CC[C@@]2(O1)C[C@@H]3C[C@H](O2)C/C=C(/[C@H]([C@H](/C=C/C=C/4\CO[C@H]5[C@@]4([C@@H](C=C([C@H]5O)C)C(=O)O3)O)C)O[C@H]6C[C@@H]([C@H]([C@@H](O6)C)O[C@H]7C[C@@H]([C@H]([C@@H](O7)C)O)OC)OC)\C)C
+solvents_reagents	p-Xylene	7809	C8H10	CC1=CC=C(C=C1)C

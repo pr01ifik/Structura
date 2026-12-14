@@ -856,6 +856,7 @@ impl Interp<'_> {
                 ))
             }
         };
+        let base = crate::network::from_outcomes(&outcomes, &[]);
         let mut initial: Vec<(String, f64)> = vec![];
         for (k, v) in named {
             let Value::Num(conc) = v else {
@@ -865,10 +866,16 @@ impl Interp<'_> {
                     "network: \"{k}\" espera una concentración (mM)"
                 ));
             };
-            initial.push((k.clone(), conc));
+            let mut cands = vec![k.clone()];
             if let Some(Value::Mol(m)) = self.vars.get(&k) {
-                initial.push((m.name.clone(), conc));
-                initial.push((m.formula(), conc));
+                cands.push(m.name.clone());
+                cands.push(m.formula());
+            }
+            // only names that exist in the network (case-insensitive)
+            for sp in &base.species {
+                if cands.iter().any(|c| c.eq_ignore_ascii_case(&sp.name) || c.eq_ignore_ascii_case(&sp.id)) {
+                    initial.push((sp.name.clone(), conc));
+                }
             }
         }
         Ok(Value::Network(crate::network::from_outcomes(&outcomes, &initial)))
@@ -986,6 +993,13 @@ fn lookup_named(name: &str) -> Result<Molecule, String> {
         .map(|(n, s)| (n.to_string(), s.to_string()))
         .or_else(|| {
             crate::equation::alias_smiles(name).map(|s| (name.to_string(), s.to_string()))
+        })
+        .or_else(|| {
+            // built-in PubChem catalog (~600 molecules): exact name or CID
+            structura_core::library::search_catalog(name)
+                .into_iter()
+                .find(|e| e.name.eq_ignore_ascii_case(name) || e.cid.to_string() == name.trim())
+                .map(|e| (e.name.to_string(), e.smiles.to_string()))
         })
         .or_else(|| {
             let low = name.to_lowercase();
@@ -1395,6 +1409,42 @@ mod tests {
         assert!(e.msg.contains("aucune espèce"));
         let e = run("simulate(glc=10)").unwrap_err();
         assert!(e.msg.contains("glc"));
+    }
+
+    const ANT: &str = "model m()\n  compartment c = 1;\n  species A in c, B in c;\n  A = 10; B = 0;\n  k = 0.5;\n  R1: A -> B; k*A;\nend";
+
+    #[test]
+    fn network_functions() {
+        let src = format!("n = antimony(\"\"\"\n{ANT}\n\"\"\")\nsimulate_network(n, t=4, samples=5)\nexport_network(n, \"antimony\")\nexport_network(n, \"sbml\")\nequations(n)\nn | simulate_network(t=2, method=\"ssa\", volume=1e-15)");
+        let mut ws = ws_fr();
+        let out = run_script(&src, &mut ws).unwrap();
+        assert!(ws.networks.contains_key("n"));
+        assert!(matches!(&out[0], ScriptOutput::Text(t) if t.contains("2 espèces")));
+        let traj = out.iter().find_map(|o| match o {
+            ScriptOutput::Trajectory { times, values, .. } => Some((times.len(), values.len())),
+            _ => None,
+        });
+        assert_eq!(traj, Some((5, 5)));
+        assert!(out.iter().any(|o| matches!(o, ScriptOutput::Equation(e) if e.contains("A") && e.contains("B"))));
+        assert!(out.iter().any(|o| matches!(o, ScriptOutput::Text(t) if t.contains("<sbml"))));
+        // network persists across runs
+        let out = run_script("simulate_network(n, t=1)", &mut ws).unwrap();
+        assert!(out.iter().any(|o| matches!(o, ScriptOutput::Trajectory { .. })));
+    }
+
+    #[test]
+    fn network_errors_and_load() {
+        assert!(run("simulate_network(3)").is_err());
+        assert!(run("antimony(\"R1: A -> B; k*(\")").is_err());
+        let e = run("load(\"/definitely/missing.ant\")").unwrap_err();
+        assert!(e.msg.contains("missing.ant"));
+        let e = run("x = 1\ny = \"\"\"abc").unwrap_err();
+        assert_eq!(e.line, 2);
+        let e = run("network(1)").unwrap_err();
+        assert!(e.msg.contains("predict"));
+        // triple-quoted string keeps `#` and newlines
+        let out = run("\"\"\"a # b\nc\"\"\"").unwrap();
+        assert_eq!(out, vec![ScriptOutput::Text("a # b\nc".into())]);
     }
 
     #[test]

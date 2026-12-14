@@ -222,9 +222,9 @@ fn generic_reactions() {
     let out = predict(&[mol("CC(=O)O", ""), mol("CN", "")], &Environment::default());
     assert!(out.iter().any(|o| o.rule_id == "amide_formation" && o.products[0].formula() == "C3H7NO"));
     // alcohol oxidation needs a dehydrogenase
-    assert!(!predict(&[mol("CCO", "éthanol")], &Environment::default()).iter().any(|o| o.rule_id == "alcohol_oxidation"));
+    assert!(!predict(&[mol("CCO", "éthanol")], &Environment::default()).iter().any(|o| o.rule_id.starts_with("alcohol_oxidation")));
     let out = predict(&[mol("CCO", "éthanol")], &env_with(&["alcohol dehydrogenase"]));
-    let ox = out.iter().find(|o| o.rule_id == "alcohol_oxidation").unwrap();
+    let ox = out.iter().find(|o| o.rule_id.starts_with("alcohol_oxidation")).unwrap();
     assert_eq!(ox.products[0].formula(), "C2H4O");
     assert!(ox.equation.contains("NAD+") && ox.equation.contains("NADH"));
     // retro-aldol on an open-chain bisphosphate (generic mechanism)
@@ -535,4 +535,180 @@ fn binding_strength_is_physically_sane() {
     let r4 = analyze_pair(&ac, &am, &lo);
     assert!(r4.binding_probability > 0.9, "{}", r4.binding_probability);
     assert!(r4.kd_molar < r.kd_molar * 1e-3);
+}
+
+// ---------------------------------------------------------------------------
+// SMIRKS rule set
+// ---------------------------------------------------------------------------
+
+fn sample_inputs() -> Vec<Molecule> {
+    vec![
+        glucose(),
+        atp(),
+        g6p(),
+        f6p(),
+        mol("CC(=O)OCC", "ethyl acetate"),
+        mol("CC(=O)O", "acetic acid"),
+        mol("CCO", "ethanol"),
+        mol("CC(C)(C)O", "tert-butanol"),
+        mol("CN", "methylamine"),
+        mol("CC(=O)NC", "N-methylacetamide"),
+        mol("CC(O)C", "isopropanol"),
+        mol("O=CC(O)C(O)C(O)C(O)CO", "open glucose"),
+        mol("O=P(O)(O)OCC(=O)C(O)C(O)C(O)COP(=O)(O)O", "open FBP"),
+        mol("OCC1OC(OC2OC(CO)C(O)C(O)C2O)C(O)C(O)C1O", "disaccharide"),
+        mol("OC(=O)COP(=O)(O)O", "phosphoglycolate"),
+        mol("OCC(=O)CO", "dihydroxyacetone"),
+        mol("OC(=O)CC(=O)C", "acetoacetic acid"),
+        mol("O=P(O)(O)OP(=O)(O)O", "pyrophosphate"),
+    ]
+}
+
+#[test]
+fn every_smirks_rule_is_balanced_and_valence_clean() {
+    use structura_core::smirks::is_balanced;
+    let set = RuleSet::builtin();
+    assert!(set.len() >= 19);
+    let inputs = sample_inputs();
+    let mut fired = std::collections::BTreeSet::new();
+    for r in set.rules() {
+        let k = r.n_reactants();
+        let mut combos: Vec<Vec<&Molecule>> = vec![];
+        if k == 1 {
+            combos.extend(inputs.iter().map(|m| vec![m]));
+        } else {
+            for a in &inputs {
+                for b in &inputs {
+                    combos.push(vec![a, b]);
+                }
+            }
+        }
+        for c in combos {
+            for (prods, n_water) in r.run(&c) {
+                fired.insert(r.def.id.clone());
+                // water is supplied as reactant / dropped from products: add it back for the balance
+                let mut reac: Vec<&Molecule> = c.clone();
+                let water = parse_water();
+                for _ in 0..r.n_water_in() {
+                    reac.push(&water);
+                }
+                let mut all = prods.clone();
+                for _ in 0..n_water {
+                    all.push(parse_water());
+                }
+                if r.def.cofactor_out.is_some() {
+                    // oxidations remove exactly two hydrogens (carried by NAD+ -> NADH + H+)
+                    let h = |ms: &[&Molecule]| ms.iter().map(|m| (0..m.atoms.len()).map(|a| m.total_h(a)).sum::<u32>()).sum::<u32>();
+                    let pr: Vec<&Molecule> = all.iter().collect();
+                    assert_eq!(h(&reac), h(&pr) + 2, "{}", r.def.id);
+                } else {
+                    assert!(is_balanced(&reac, &all), "rule {} unbalanced on {:?}", r.def.id, c.iter().map(|m| m.formula()).collect::<Vec<_>>());
+                }
+                for p in &prods {
+                    assert!(p.valence_issues().is_empty(), "rule {} gives a valence issue: {} {:?}", r.def.id, p.formula(), p.valence_issues());
+                }
+            }
+        }
+    }
+    for r in set.rules() {
+        assert!(fired.contains(&r.def.id), "rule {} never fired on the test inputs", r.def.id);
+    }
+}
+
+fn parse_water() -> Molecule {
+    structura_sim::smiles_lite::parse("O").unwrap()
+}
+
+#[test]
+fn predicted_products_have_no_valence_issues() {
+    let inputs = sample_inputs();
+    for &enz in &[&[][..], &["hexokinase", "isomerase", "aldolase", "alcohol dehydrogenase", "atpase", "mutarotase"][..]] {
+        let env = Environment { enzymes: enz.iter().map(|s| s.to_string()).collect(), magnesium: true, ..Default::default() };
+        for i in 0..inputs.len() {
+            for out in predict(&[inputs[i].clone()], &env) {
+                for p in &out.products {
+                    assert!(p.valence_issues().is_empty(), "{} -> {}", out.rule_id, p.formula());
+                }
+            }
+            for j in 0..inputs.len() {
+                if i == j {
+                    continue;
+                }
+                for out in predict(&[inputs[i].clone(), inputs[j].clone()], &env) {
+                    for p in &out.products {
+                        assert!(p.valence_issues().is_empty(), "{} -> {}", out.rule_id, p.formula());
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn ruleset_round_trip_merge_and_errors() {
+    let set = RuleSet::builtin();
+    let text = set.to_text();
+    let back = RuleSet::parse(&text).expect("round trip");
+    assert_eq!(back.len(), set.len());
+    assert_eq!(back.to_text(), text);
+
+    // custom rule: user adds a methylation
+    let custom = "# my rule\n[my_methylation]\nname.en = Methylation of an alcohol\nclass = Transferase\nenzymes = methyltransferase\nea_uncatalyzed = 120\nea_catalyzed = 60\ndelta_g0 = -5\nsmirks = [CH3:1][OH:2]>>[CH3:1][O:2]C\n";
+    let mut merged = RuleSet::builtin();
+    merged.merge(RuleSet::parse(custom).unwrap());
+    assert_eq!(merged.len(), set.len() + 1);
+    let out = predict_with(&[mol("CO", "methanol")], &Environment::default(), &merged);
+    assert!(out.iter().any(|o| o.rule_id == "my_methylation" && o.products[0].formula() == "C2H6O"), "{:?}", out.iter().map(|o| &o.rule_id).collect::<Vec<_>>());
+    assert!(!predict(&[mol("CO", "methanol")], &Environment::default()).iter().any(|o| o.rule_id == "my_methylation"));
+    // same id overrides
+    let mut again = merged.clone();
+    again.merge(RuleSet::parse(&custom.replace("delta_g0 = -5", "delta_g0 = -9")).unwrap());
+    assert_eq!(again.len(), merged.len());
+    assert_eq!(again.get("my_methylation").unwrap().rule.delta_g0, -9.0);
+
+    // errors report the line and are translated
+    let bad = "[r]\nname.en = x\nclass = c\nea_uncatalyzed = 1\nea_catalyzed = 1\ndelta_g0 = 0\nsmirks = [C:1](>>[C:1]\n";
+    let e = RuleSet::parse(bad).unwrap_err();
+    assert_eq!(e.line, 1);
+    assert!(e.msg.to_lowercase().contains("smirks"));
+    let e = RuleSet::parse("[r]\nfoo = 1\n").unwrap_err();
+    assert_eq!(e.line, 2);
+    assert!(e.message(structura_core::Lang::Fr).contains("clé inconnue"));
+    assert!(e.message(structura_core::Lang::Es).contains("clave desconocida"));
+    let e = RuleSet::parse("name.en = x\n").unwrap_err();
+    assert_eq!(e.line, 1);
+    let e = RuleSet::parse("[a]\nea_uncatalyzed = abc\n").unwrap_err();
+    assert_eq!(e.line, 2);
+    let e = RuleSet::parse("[a]\nname.en = x\n").unwrap_err();
+    assert_eq!(e.line, 1);
+    assert!(builtin_rules().iter().filter(|r| r.smirks.is_some()).count() >= 19);
+}
+
+#[test]
+fn predict_equals_predict_with_builtin_and_is_fast() {
+    let env = env_with(&["hexokinase"]);
+    let a = predict(&[glucose(), atp()], &env);
+    let b = predict_with(&[glucose(), atp()], &env, &RuleSet::builtin());
+    assert_eq!(a.len(), b.len());
+    assert_eq!(a[0].rule_id, b[0].rule_id);
+    assert_eq!(a[0].rule_id, "glc_hexokinase");
+    let t = std::time::Instant::now();
+    for _ in 0..5 {
+        predict(&[glucose(), atp()], &env);
+    }
+    let ms = t.elapsed().as_secs_f64() * 1000.0 / 5.0;
+    eprintln!("predict glucose+ATP: {ms:.2} ms");
+    if !cfg!(debug_assertions) {
+        assert!(ms < 20.0, "{ms} ms");
+    }
+}
+
+#[test]
+fn reversible_rules_get_a_reverse_twin() {
+    let text = "[iso]\nname.en = Test isomerisation\nclass = Isomerase\nenzymes = test isomerase\nea_uncatalyzed = 100\nea_catalyzed = 60\ndelta_g0 = 10\nsmirks = [CX4;!H0:1][C:2]=[O:3]>>[C:1]=[C:2][OH:3]\nreversible = true\n";
+    let set = RuleSet::parse(text).unwrap();
+    assert_eq!(set.len(), 2);
+    let rev = set.get("iso_rev").unwrap();
+    assert_eq!(rev.rule.delta_g0, -10.0);
+    assert_eq!(set.to_text().matches("[iso").count(), 1);
 }

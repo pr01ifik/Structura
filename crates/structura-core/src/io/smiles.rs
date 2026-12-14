@@ -9,7 +9,7 @@ use super::FormatError;
 use crate::elements::{by_symbol, element};
 use crate::molecule::{Atom, Bond, BondOrder, BondStereo, Molecule};
 use crate::rings::{adjacency_list, sssr};
-use std::collections::HashMap;
+use std::collections::BTreeMap as HashMap;
 
 fn perr<T>(pos: usize, msg: impl Into<String>) -> Result<T, FormatError> {
     Err(FormatError::Parse {
@@ -412,6 +412,7 @@ pub fn parse_smiles(s: &str) -> Result<Molecule, FormatError> {
     p.run()?;
     let mut m = p.m;
     kekulize(&mut m);
+    crate::rings::perceive_aromaticity(&mut m);
     Ok(m)
 }
 

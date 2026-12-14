@@ -96,6 +96,33 @@ pub fn category(c: &str) -> String {
     }
 }
 
+/// Catégorie du catalogue (clé technique).
+pub fn catalog_category(k: &str) -> String {
+    let (fr, en, es) = match k {
+        "sugars" => ("Sucres", "Sugars", "Azúcares"),
+        "metabolism" => ("Métabolisme", "Metabolism", "Metabolismo"),
+        "amino_acids" => ("Acides aminés", "Amino acids", "Aminoácidos"),
+        "nucleotides" => ("Nucléotides", "Nucleotides", "Nucleótidos"),
+        "vitamins" => ("Vitamines", "Vitamins", "Vitaminas"),
+        "neurotransmitters_hormones" => ("Neurotransmetteurs & hormones", "Neurotransmitters & hormones", "Neurotransmisores y hormonas"),
+        "lipids" => ("Lipides", "Lipids", "Lípidos"),
+        "drugs" => ("Médicaments", "Drugs", "Fármacos"),
+        "natural_products" => ("Produits naturels", "Natural products", "Productos naturales"),
+        "solvents_reagents" => ("Solvants & réactifs", "Solvents & reagents", "Disolventes y reactivos"),
+        "inorganic" => ("Inorganique", "Inorganic", "Inorgánico"),
+        _ => return k.to_string(),
+    };
+    match get() {
+        Lang::Fr => fr.to_string(),
+        Lang::En => en.to_string(),
+        Lang::Es => es.to_string(),
+    }
+}
+
+pub fn category_short(k: &str) -> String {
+    catalog_category(k)
+}
+
 const WORDS: &[(&str, &str, &str)] = &[
     ("Acide aspartique", "Aspartic acid", "Ácido aspártico"),
     ("Acide glutamique", "Glutamic acid", "Ácido glutámico"),

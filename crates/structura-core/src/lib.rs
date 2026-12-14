@@ -15,3 +15,4 @@ pub use molecule::{Atom, AtomId, Bond, BondId, BondOrder, BondStereo, Molecule, 
 pub use i18n::Lang;
 pub mod smarts;
 pub mod smirks;
+pub mod valence;

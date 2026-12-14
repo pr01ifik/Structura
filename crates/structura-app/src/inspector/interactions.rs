@@ -2,7 +2,7 @@ use egui::{RichText, Sense, Ui};
 use std::hash::{Hash, Hasher};
 use structura_sim::{analyze_pair, intramolecular, InteractionReport};
 
-use super::{env_key, fmt_sci, mol_picker, InteractionCache, MolSrc};
+use super::{env_key, mol_picker, InteractionCache, MolSrc};
 use crate::app::StructuraApp;
 use crate::document::topo_hash;
 use crate::theme::{self, Colors};
@@ -124,7 +124,7 @@ impl StructuraApp {
                     ui.label(RichText::new(format!("{:.1} %", rep.binding_probability * 100.0)).strong().monospace());
                 });
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("Kd ≈ {} mol/L", fmt_sci(rep.kd_molar))).monospace());
+                    ui.label(RichText::new(format!("Kd ≈ {} M", super::fmt_kd(rep.kd_molar))).monospace());
                     ui.label(theme::dim(ui, crate::i18n::trn("· énergie espérée {e} kJ/mol", &[("e", format!("{:+.1}", rep.expected_energy_kj))])));
                 });
             });

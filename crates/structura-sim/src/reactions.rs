@@ -24,24 +24,15 @@
 //! Channel probability = k_i/Σk · 1/(1+exp(ΔG/RT)) (competing parallel reactions weighted
 //! by thermodynamic feasibility), so Σp ≤ 1.
 
-use crate::chem::*;
+use crate::smiles_lite;
 use crate::env::Environment;
 use crate::groups::{canonical_key, detect_groups, FunctionalGroup, GroupKind};
-use crate::smiles_lite;
+use crate::ruleset::{builtin_ref, RuleSet};
 use crate::{H_PLANCK, K_B, R_KJ};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
-use structura_core::{Atom, AtomId, BondOrder, Lang, Molecule, Vec2};
+use structura_core::{Atom, Lang, Molecule};
 
-macro_rules! tr3 {
-    ($lang:expr, $en:literal, $fr:literal, $es:literal, $($arg:expr),* $(,)?) => {
-        match $lang {
-            Lang::En => format!($en, $($arg),*),
-            Lang::Fr => format!($fr, $($arg),*),
-            Lang::Es => format!($es, $($arg),*),
-        }
-    };
-}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ReactionRule {
@@ -60,6 +51,9 @@ pub struct ReactionRule {
     pub ea_catalyzed: f64,
     /// Standard reaction free energy ΔG°', kJ/mol.
     pub delta_g0: f64,
+    /// SMIRKS of the transformation (None for the curated whole-molecule steps).
+    #[serde(default)]
+    pub smirks: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -274,45 +268,10 @@ fn rule(id: &str, name: &str, desc: &str, class: &str, enz: &[&str], unc: f64, c
         ea_uncatalyzed: unc,
         ea_catalyzed: cat,
         delta_g0: dg,
+        smirks: None,
     }
 }
 
-/// (id, [name en, fr, es], [description en, fr, es]) for the generic rules.
-fn generic_text(id: &str) -> Option<([&'static str; 3], [&'static str; 3])> {
-    Some(match id {
-        "phosphorylation_atp" => (["Phosphorylation of an alcohol by ATP", "Phosphorylation d'un alcool par l'ATP", "Fosforilación de un alcohol por ATP"],
-            ["Nucleophilic attack of the alcohol on the γ-phosphate of ATP (Mg²⁺): ROH + ATP → ROPO₃ + ADP. Primary alcohols preferred.", "Attaque nucléophile de l'alcool sur le phosphate γ de l'ATP (Mg²⁺) : ROH + ATP → ROPO₃ + ADP. Alcools primaires favorisés.", "Ataque nucleófilo del alcohol sobre el fosfato γ del ATP (Mg²⁺): ROH + ATP → ROPO₃ + ADP. Se favorecen los alcoholes primarios."]),
-        "dephosphorylation" => (["Dephosphorylation of a phosphate monoester", "Déphosphorylation d'un phosphomonoester", "Desfosforilación de un monoéster de fosfato"],
-            ["Hydrolysis of the P–O–C bond: ROPO₃ + H₂O → ROH + Pi.", "Hydrolyse de la liaison P–O–C : ROPO₃ + H₂O → ROH + Pi.", "Hidrólisis del enlace P–O–C: ROPO₃ + H₂O → ROH + Pi."]),
-        "ester_hydrolysis" => (["Ester hydrolysis", "Hydrolyse d'un ester", "Hidrólisis de un éster"],
-            ["RCOOR' + H₂O → RCOOH + R'OH.", "RCOOR' + H₂O → RCOOH + R'OH.", "RCOOR' + H₂O → RCOOH + R'OH."]),
-        "amide_hydrolysis" => (["Amide (peptide bond) hydrolysis", "Hydrolyse d'un amide (liaison peptidique)", "Hidrólisis de una amida (enlace peptídico)"],
-            ["RCONHR' + H₂O → RCOOH + R'NH₂.", "RCONHR' + H₂O → RCOOH + R'NH₂.", "RCONHR' + H₂O → RCOOH + R'NH₂."]),
-        "glycoside_hydrolysis" => (["Glycosidic bond hydrolysis", "Hydrolyse d'une liaison glycosidique", "Hidrólisis de un enlace glucosídico"],
-            ["Anomeric acetal + H₂O → hemiacetal + alcohol.", "Acétal anomérique + H₂O → hémiacétal + alcool.", "Acetal anomérico + H₂O → hemiacetal + alcohol."]),
-        "anhydride_hydrolysis" => (["Phosphoanhydride hydrolysis", "Hydrolyse d'un phosphoanhydride", "Hidrólisis de un fosfoanhídrido"],
-            ["P–O–P + H₂O → 2 P–OH (e.g. ATP + H₂O → ADP + Pi).", "P–O–P + H₂O → 2 P–OH (ex. ATP + H₂O → ADP + Pi).", "P–O–P + H₂O → 2 P–OH (p. ej. ATP + H₂O → ADP + Pi)."]),
-        "esterification" => (["Esterification", "Estérification", "Esterificación"],
-            ["RCOOH + R'OH → RCOOR' + H₂O.", "RCOOH + R'OH → RCOOR' + H₂O.", "RCOOH + R'OH → RCOOR' + H₂O."]),
-        "amide_formation" => (["Amide (peptide) bond formation", "Formation d'une liaison amide (peptidique)", "Formación de un enlace amida (peptídico)"],
-            ["RCOOH + R'NH₂ → RCONHR' + H₂O.", "RCOOH + R'NH₂ → RCONHR' + H₂O.", "RCOOH + R'NH₂ → RCONHR' + H₂O."]),
-        "alcohol_oxidation" => (["Alcohol oxidation (NAD⁺ → NADH)", "Oxydation d'un alcool (NAD⁺ → NADH)", "Oxidación de un alcohol (NAD⁺ → NADH)"],
-            ["Hydride transfer: primary alcohol → aldehyde, secondary → ketone; NAD⁺ cofactor.", "Transfert d'hydrure : alcool primaire → aldéhyde, secondaire → cétone ; cofacteur NAD⁺.", "Transferencia de hidruro: alcohol primario → aldehído, secundario → cetona; cofactor NAD⁺."]),
-        "keto_enol" => (["Keto–enol tautomerism", "Tautomérie céto-énolique", "Tautomería ceto-enólica"],
-            ["C(=O)–CH ⇌ C(OH)=C.", "C(=O)–CH ⇌ C(OH)=C.", "C(=O)–CH ⇌ C(OH)=C."]),
-        "aldose_ketose" => (["Aldose ⇌ ketose isomerisation (enediol)", "Isomérisation aldose ⇌ cétose (énediol)", "Isomerización aldosa ⇌ cetosa (enodiol)"],
-            ["Carbonyl shift through an enediol: CHO–CHOH ⇌ CH₂OH–C=O.", "Déplacement du carbonyle via un énediol : CHO–CHOH ⇌ CH₂OH–C=O.", "Desplazamiento del carbonilo vía un enodiol: CHO–CHOH ⇌ CH₂OH–C=O."]),
-        "retro_aldol" => (["Retro-aldol cleavage of a β-hydroxy ketone", "Rétro-aldolisation d'une β-hydroxycétone", "Retro-aldolización de una β-hidroxicetona"],
-            ["C(=O)–C–C(OH) → C(=O)–CH + O=C (Cα–Cβ cleavage).", "C(=O)–C–C(OH) → C(=O)–CH + O=C (coupure Cα–Cβ).", "C(=O)–C–C(OH) → C(=O)–CH + O=C (ruptura Cα–Cβ)."]),
-        "hemiacetal_cyclization" => (["Open chain → hemiacetal cyclisation", "Cyclisation chaîne ouverte → hémiacétal", "Ciclación de cadena abierta → hemiacetal"],
-            ["Intramolecular addition of an OH to C=O (5- or 6-membered rings).", "Addition intramoléculaire d'un OH sur C=O (cycles à 5 ou 6 chaînons).", "Adición intramolecular de un OH al C=O (anillos de 5 o 6 miembros)."]),
-        "hemiacetal_opening" => (["Hemiacetal ring opening", "Ouverture d'un hémiacétal", "Apertura de un hemiacetal"],
-            ["Hemiacetal → carbonyl + alcohol (mutarotation).", "Hémiacétal → carbonyle + alcool (mutarotation).", "Hemiacetal → carbonilo + alcohol (mutarrotación)."]),
-        _ => return None,
-    })
-}
-
-/// Names of the curated steps in [en, fr, es].
 fn step_names(id: &str) -> Option<[&'static str; 3]> {
     Some(match id {
         "glc_hexokinase" => ["Hexokinase: glucose + ATP → glucose-6-phosphate + ADP", "Hexokinase : glucose + ATP → glucose-6-phosphate + ADP", "Hexoquinasa: glucosa + ATP → glucosa-6-fosfato + ADP"],
@@ -343,42 +302,26 @@ fn idx(lang: Lang) -> usize {
     match lang { Lang::En => 0, Lang::Fr => 1, Lang::Es => 2 }
 }
 
-/// Rule name in the requested language (falls back to `rule.name`).
+/// Rule name in the requested language (built-in rules are translated; others keep `rule.name`).
 pub fn rule_name(rule: &ReactionRule, lang: Lang) -> String {
     let (id, rev) = match rule.id.strip_suffix("_rev") { Some(b) => (b, true), None => (rule.id.as_str(), false) };
-    let base = generic_text(id).map(|(n, _)| n[idx(lang)]).or_else(|| step_names(id).map(|n| n[idx(lang)]));
-    match base {
+    if let Some(r) = builtin_ref().get(&rule.id) {
+        return r.name(lang);
+    }
+    match step_names(id).map(|n| n[idx(lang)]) {
         Some(b) if rev => format!("{} ({})", b, lang.pick("reverse direction", "sens inverse", "sentido inverso")),
         Some(b) => b.to_string(),
         None => rule.name.clone(),
     }
 }
 
-/// Rule description in the requested language (generic rules translated; steps keep their text).
+/// Rule description in the requested language.
 pub fn rule_description(rule: &ReactionRule, lang: Lang) -> String {
+    if let Some(r) = builtin_ref().get(&rule.id) {
+        return r.description(lang);
+    }
     let id = rule.id.strip_suffix("_rev").unwrap_or(&rule.id);
-    generic_text(id).map(|(_, d)| d[idx(lang)]).or_else(|| step_desc(id).map(|d| d[idx(lang)])).map(str::to_string).unwrap_or_else(|| rule.description.clone())
-}
-
-fn generic_rules() -> Vec<ReactionRule> {
-    vec![
-        rule("phosphorylation_atp", "Phosphorylation d'un alcool par l'ATP", "Attaque nucléophile de l'alcool sur le phosphate γ de l'ATP (Mg²⁺) : ROH + ATP → ROPO₃ + ADP. Alcools primaires favorisés.", "Kinase",
-            &["hexokinase", "glucokinase", "fructokinase", "galactokinase"], 110.0, 48.0, -16.7),
-        rule("dephosphorylation", "Déphosphorylation d'un phosphomonoester", "Hydrolyse de la liaison P–O–C : ROPO₃ + H₂O → ROH + Pi.", "Hydrolyse",
-            &["phosphatase", "alkaline phosphatase", "glucose-6-phosphatase", "fructose-1,6-bisphosphatase"], 120.0, 60.0, -13.8),
-        rule("ester_hydrolysis", "Hydrolyse d'un ester", "RCOOR' + H₂O → RCOOH + R'OH.", "Hydrolyse", &["esterase", "lipase"], 105.0, 55.0, -20.0),
-        rule("amide_hydrolysis", "Hydrolyse d'un amide (liaison peptidique)", "RCONHR' + H₂O → RCOOH + R'NH₂.", "Hydrolyse", &["protease", "peptidase", "trypsin", "chymotrypsin", "amidase"], 135.0, 70.0, -10.0),
-        rule("glycoside_hydrolysis", "Hydrolyse d'une liaison glycosidique", "Acétal anomérique + H₂O → hémiacétal + alcool.", "Hydrolyse", &["glycosidase", "amylase", "maltase", "sucrase", "invertase", "lactase"], 130.0, 55.0, -16.0),
-        rule("anhydride_hydrolysis", "Hydrolyse d'un phosphoanhydride", "P–O–P + H₂O → 2 P–OH (ex. ATP + H₂O → ADP + Pi).", "Hydrolyse", &["atpase", "pyrophosphatase", "apyrase"], 115.0, 60.0, -30.5),
-        rule("esterification", "Estérification", "RCOOH + R'OH → RCOOR' + H₂O.", "Condensation", &["lipase", "esterase"], 110.0, 60.0, 20.0),
-        rule("amide_formation", "Formation d'une liaison amide (peptidique)", "RCOOH + R'NH₂ → RCONHR' + H₂O.", "Condensation", &["peptidyl transferase", "ligase"], 130.0, 70.0, 10.0),
-        rule("alcohol_oxidation", "Oxydation d'un alcool (NAD⁺ → NADH)", "Transfert d'hydrure : alcool primaire → aldéhyde, secondaire → cétone ; cofacteur NAD⁺.", "Oxydoréductase", &["alcohol dehydrogenase", "dehydrogenase", "lactate dehydrogenase"], 125.0, 65.0, 24.0),
-        rule("keto_enol", "Tautomérie céto-énolique", "C(=O)–CH ⇌ C(OH)=C.", "Tautomérisation", &["tautomerase", "enolase"], 130.0, 70.0, 40.0),
-        rule("aldose_ketose", "Isomérisation aldose ⇌ cétose (énediol)", "Déplacement du carbonyle via un énediol : CHO–CHOH ⇌ CH₂OH–C=O.", "Isomérase", &["isomerase", "xylose isomerase", "glucose isomerase"], 115.0, 58.0, 2.0),
-        rule("retro_aldol", "Rétro-aldolisation d'une β-hydroxycétone", "C(=O)–C–C(OH) → C(=O)–CH + O=C (coupure Cα–Cβ).", "Aldolase", &["aldolase", "fructose-bisphosphate aldolase"], 120.0, 70.0, 23.8),
-        rule("hemiacetal_cyclization", "Cyclisation chaîne ouverte → hémiacétal", "Addition intramoléculaire d'un OH sur C=O (cycles à 5 ou 6 chaînons).", "Cyclisation", &["mutarotase", "aldose 1-epimerase"], 75.0, 45.0, -20.0),
-        rule("hemiacetal_opening", "Ouverture d'un hémiacétal", "Hémiacétal → carbonyle + alcool (mutarotation).", "Cyclisation", &["mutarotase", "aldose 1-epimerase"], 95.0, 65.0, 20.0),
-    ]
+    step_desc(id).map(|d| d[idx(lang)].to_string()).unwrap_or_else(|| rule.description.clone())
 }
 
 struct Step {
@@ -431,9 +374,9 @@ fn curated_rules() -> &'static Vec<(ReactionRule, &'static Step, bool)> {
     C.get_or_init(steps_as_rules)
 }
 
-/// All built-in rules: generic graph transformations then the curated glycolysis steps.
+/// All built-in rules: the SMIRKS rules of `rules/biochem.rules`, then the curated glycolysis steps.
 pub fn builtin_rules() -> Vec<ReactionRule> {
-    let mut v = generic_rules();
+    let mut v = builtin_ref().metadata();
     v.extend(curated_rules().iter().map(|(r, _, _)| r.clone()));
     // stored names/descriptions are English; use `rule_name` / `rule_description` for FR/ES
     for r in &mut v {
@@ -443,58 +386,9 @@ pub fn builtin_rules() -> Vec<ReactionRule> {
     v
 }
 
-fn find_rule(id: &str) -> ReactionRule {
-    generic_rules().into_iter().find(|r| r.id == id).expect("known rule id")
-}
-
 // ---------------------------------------------------------------------------
-// Graph editing helpers
+// Candidates
 // ---------------------------------------------------------------------------
-
-fn merged(a: &Molecule, b: &Molecule) -> (Molecule, usize) {
-    let mut m = a.clone();
-    let off = m.merge(b);
-    (m, off)
-}
-
-fn cut(m: &mut Molecule, a: AtomId, b: AtomId) {
-    if let Some(id) = m.bond_between(a, b) {
-        m.remove_bond(id);
-    }
-    reset_h(m, a);
-    reset_h(m, b);
-}
-
-fn set_order(m: &mut Molecule, a: AtomId, b: AtomId, o: BondOrder) {
-    if let Some(id) = m.bond_between(a, b) {
-        m.bonds[id].order = o;
-    }
-    reset_h(m, a);
-    reset_h(m, b);
-}
-
-fn join(m: &mut Molecule, a: AtomId, b: AtomId, o: BondOrder) {
-    m.add_bond(a, b, o);
-    reset_h(m, a);
-    reset_h(m, b);
-}
-
-fn add_oh(m: &mut Molecule, at: AtomId) -> AtomId {
-    let mut o = Atom::new(8);
-    o.pos = m.atoms[at].pos.add(Vec2::new(0.9, 0.9));
-    let id = m.add_atom(o);
-    m.add_bond(at, id, BondOrder::Single);
-    reset_h(m, at);
-    id
-}
-
-/// Split into components; lone O atoms (leaving water) are dropped.
-fn split_products(m: &Molecule) -> Vec<Molecule> {
-    m.split_components()
-        .into_iter()
-        .filter(|c| !(c.atoms.len() == 1 && c.atoms[0].z == 8 && c.atoms[0].charge == 0))
-        .collect()
-}
 
 #[derive(Debug, Clone)]
 struct Cand {
@@ -506,331 +400,71 @@ struct Cand {
     extra_out: Vec<String>,
     ea_adj: f64,
     dg0: Option<f64>,
-    curated: bool,
-    /// For curated steps: forced catalysis class check uses the rule.
+    /// Class of the curated step (family suppression of generic channels).
     class: String,
 }
 
 impl Cand {
     fn new(rule_id: &str, reactants: Vec<usize>, products: Vec<Molecule>, hints: Vec<String>) -> Self {
-        Cand { rule_id: rule_id.into(), reactants, products, hints, extra_in: vec![], extra_out: vec![], ea_adj: 0.0, dg0: None, curated: false, class: String::new() }
+        Cand { rule_id: rule_id.into(), reactants, products, hints, extra_in: vec![], extra_out: vec![], ea_adj: 0.0, dg0: None, class: String::new() }
     }
 }
 
-fn alcohol_o(groups: &[FunctionalGroup]) -> Vec<(AtomId, GroupKind)> {
-    groups
-        .iter()
-        .filter(|g| matches!(g.kind, GroupKind::PrimaryAlcohol | GroupKind::SecondaryAlcohol | GroupKind::TertiaryAlcohol))
-        .map(|g| (g.center, g.kind))
-        .collect()
-}
-
-/// Terminal phosphate units of a phosphoanhydride: (P, bridging O).
-fn terminal_phosphates(m: &Molecule) -> Vec<(AtomId, AtomId)> {
-    let mut out = vec![];
-    for p in (0..m.atoms.len()).filter(|&i| m.atoms[i].z == 15) {
-        let mut bridging = vec![];
-        let mut terminal = 0;
-        let mut other = 0;
-        for (_, b) in m.bonds_of(p) {
-            let o = b.other(p);
-            if m.atoms[o].z != 8 {
-                other += 1;
+/// Candidates of the SMIRKS rules (the generic mechanisms).
+fn smirks_candidates(lang: Lang, reactants: &[Molecule], rules: &RuleSet, out: &mut Vec<Cand>) {
+    let n = reactants.len();
+    let cofactor = |name: &str| (0..n).find(|&i| is_species(&reactants[i], name));
+    let is_cofactor = |m: &Molecule| is_species(m, "NAD+") || is_species(m, "NADH");
+    for r in rules.rules() {
+        let k = r.n_reactants();
+        let combos: Vec<Vec<usize>> = match k {
+            1 => (0..n).filter(|&i| !is_cofactor(&reactants[i])).map(|i| vec![i]).collect(),
+            2 => (0..n).flat_map(|i| ((i + 1)..n).map(move |j| vec![i, j])).collect(),
+            _ => continue,
+        };
+        for combo in combos {
+            let mols: Vec<&Molecule> = combo.iter().map(|&i| &reactants[i]).collect();
+            let outcomes = r.run(&mols);
+            if outcomes.is_empty() {
                 continue;
             }
-            let hv = heavy_neighbors(m, o);
-            if hv.len() == 2 && hv.iter().all(|&x| m.atoms[x].z == 15) {
-                bridging.push(o);
-            } else if hv.len() == 1 {
-                terminal += 1;
-            } else {
-                other += 1;
-            }
-        }
-        // only the γ-phosphate of a triphosphate (ATP, GTP...) is a kinase donor
-        let tri = bridging.first().map_or(false, |&ob| {
-            heavy_neighbors(m, ob).into_iter().filter(|&x| x != p).any(|pb| {
-                m.neighbors(pb).into_iter().filter(|&o| m.atoms[o].z == 8 && heavy_neighbors(m, o).len() == 2 && heavy_neighbors(m, o).iter().all(|&x| m.atoms[x].z == 15)).count() == 2
-            })
-        });
-        if bridging.len() == 1 && terminal == 3 && other == 0 && tri {
-            out.push((p, bridging[0]));
-        }
-    }
-    out
-}
-
-fn bridging_c_o(m: &Molecule, p: AtomId) -> Vec<(AtomId, AtomId)> {
-    // (ester O, carbon)
-    m.neighbors(p)
-        .into_iter()
-        .filter(|&o| m.atoms[o].z == 8)
-        .filter_map(|o| {
-            let hv = heavy_neighbors(m, o);
-            if hv.len() == 2 && m.atoms[o].charge == 0 {
-                hv.into_iter().find(|&x| x != p && m.atoms[x].z == 6).map(|c| (o, c))
-            } else {
-                None
-            }
-        })
-        .collect()
-}
-
-fn class_penalty(k: GroupKind) -> f64 {
-    match k {
-        GroupKind::PrimaryAlcohol => 0.0,
-        GroupKind::SecondaryAlcohol => 12.0,
-        _ => 20.0,
-    }
-}
-
-// --- unary generic rules ---------------------------------------------------
-
-fn unary_candidates(i: usize, m: &Molecule, g: &[FunctionalGroup], env: &Environment, out: &mut Vec<Cand>) {
-    let lang = env.lang;
-    let base = base_name(m);
-
-    // dephosphorylation of phosphomonoesters
-    for gr in g.iter().filter(|gr| gr.kind == GroupKind::PhosphateMonoester) {
-        let p = gr.center;
-        if m.neighbors(p).iter().any(|&o| m.atoms[o].z == 8 && heavy_neighbors(m, o).iter().any(|&x| m.atoms[x].z == 15)) {
-            continue; // part of a phosphoanhydride: handled by anhydride hydrolysis
-        }
-        for (o, _c) in bridging_c_o(m, p) {
-            let mut mm = m.clone();
-            cut(&mut mm, p, o);
-            add_oh(&mut mm, p);
-            let parts = split_products(&mm);
-            if parts.len() == 2 {
-                let mut c = Cand::new("dephosphorylation", vec![i], parts, vec![tr3!(lang, "{} dephosphorylated", "{} déphosphorylé", "{} desfosforilado", base), "Pi".into()]);
-                c.extra_in.push("H2O".into());
-                out.push(c);
-            }
-        }
-    }
-    for gr in g {
-        match gr.kind {
-            GroupKind::Ester => {
-                let (c, o) = (gr.atoms[0], gr.atoms[2]);
-                let mut mm = m.clone();
-                cut(&mut mm, c, o);
-                add_oh(&mut mm, c);
-                let parts = split_products(&mm);
-                let n = parts.len();
-                let mut cd = Cand::new("ester_hydrolysis", vec![i], parts, vec![lang.pick("Carboxylic acid", "Acide carboxylique", "Ácido carboxílico").to_string(), lang.pick("Alcohol", "Alcool", "Alcohol").to_string()][..n.min(2)].to_vec());
-                cd.extra_in.push("H2O".into());
-                out.push(cd);
-            }
-            GroupKind::Amide => {
-                let (c, n) = (gr.atoms[0], gr.atoms[2]);
-                let mut mm = m.clone();
-                cut(&mut mm, c, n);
-                add_oh(&mut mm, c);
-                let parts = split_products(&mm);
-                let k = parts.len();
-                let mut cd = Cand::new("amide_hydrolysis", vec![i], parts, vec![lang.pick("Carboxylic acid", "Acide carboxylique", "Ácido carboxílico").to_string(), lang.pick("Amine", "Amine", "Amina").to_string()][..k.min(2)].to_vec());
-                cd.extra_in.push("H2O".into());
-                out.push(cd);
-            }
-            GroupKind::Acetal => {
-                let c = gr.center;
-                for &o in &gr.atoms[1..] {
-                    let mut mm = m.clone();
-                    let before = mm.components().len();
-                    cut(&mut mm, c, o);
-                    add_oh(&mut mm, c);
-                    let parts = split_products(&mm);
-                    if mm.components().len() > before {
-                        let mut cd = Cand::new("glycoside_hydrolysis", vec![i], parts, vec![tr3!(lang, "{} (hemiacetal)", "{} (hémiacétal)", "{} (hemiacetal)", base), lang.pick("Alcohol", "Alcool", "Alcohol").to_string()]);
-                        cd.extra_in.push("H2O".into());
-                        out.push(cd);
-                    }
-                }
-            }
-            GroupKind::Phosphoanhydride => {
-                let (p1, o, p2) = (gr.atoms[0], gr.atoms[1], gr.atoms[2]);
-                let mut mm = m.clone();
-                cut(&mut mm, p1, o);
-                add_oh(&mut mm, p1);
-                let _ = p2;
-                let parts = split_products(&mm);
-                let k = parts.len();
-                let is_pi = parts.iter().any(|x| is_species(x, "Pi"));
-                let mut cd = Cand::new("anhydride_hydrolysis", vec![i], parts, vec![lang.pick("Phosphate", "Phosphate", "Fosfato").to_string(), lang.pick("Phosphate", "Phosphate", "Fosfato").to_string()][..k.min(2)].to_vec());
-                if is_pi {
-                    cd.ea_adj = -5.0; // terminal phosphate release is the usual ATPase channel
-                }
-                cd.extra_in.push("H2O".into());
-                out.push(cd);
-            }
-            GroupKind::Hemiacetal => {
-                // ring opening: break C–O(R), C–OH becomes C=O
-                let (c, oh, or) = (gr.atoms[0], gr.atoms[1], gr.atoms[2]);
-                let mut mm = m.clone();
-                cut(&mut mm, c, or);
-                set_order(&mut mm, c, oh, BondOrder::Double);
-                let parts = split_products(&mm);
-                let nm = tr3!(lang, "{} (open chain)", "{} (chaîne ouverte)", "{} (cadena abierta)", base);
-                out.push(Cand::new("hemiacetal_opening", vec![i], parts, vec![nm.clone(), nm]));
-            }
-            GroupKind::Ketone | GroupKind::Aldehyde => {
-                let c = gr.center;
-                let o = gr.atoms[1];
-                // keto–enol
-                for a in heavy_neighbors(m, c) {
-                    if a != o && m.atoms[a].z == 6 && only_single(m, a) && m.total_h(a) > 0 {
-                        let mut mm = m.clone();
-                        set_order(&mut mm, c, o, BondOrder::Single);
-                        set_order(&mut mm, c, a, BondOrder::Double);
-                        out.push(Cand::new("keto_enol", vec![i], vec![mm], vec![tr3!(lang, "{} (enol)", "{} (énol)", "{} (enol)", base)]));
-                    }
-                }
-                // aldose ⇌ ketose : α-hydroxy carbonyl
-                for b in heavy_neighbors(m, c) {
-                    if b == o || m.atoms[b].z != 6 || !only_single(m, b) || m.total_h(b) == 0 {
-                        continue;
-                    }
-                    for ob in heavy_neighbors(m, b) {
-                        if m.atoms[ob].z == 8 && m.total_h(ob) > 0 && heavy_neighbors(m, ob).len() == 1 && m.bond_between(b, ob).map(|id| m.bonds[id].order == BondOrder::Single).unwrap_or(false) {
-                            let mut mm = m.clone();
-                            set_order(&mut mm, c, o, BondOrder::Single);
-                            set_order(&mut mm, b, ob, BondOrder::Double);
-                            let nm = if gr.kind == GroupKind::Aldehyde { tr3!(lang, "{} (ketose)", "{} (cétose)", "{} (cetosa)", base) } else { tr3!(lang, "{} (aldose)", "{} (aldose)", "{} (aldosa)", base) };
-                            out.push(Cand::new("aldose_ketose", vec![i], vec![mm], vec![nm]));
+            let assign: Vec<usize> = r.assign(&mols).iter().map(|&a| combo[a]).collect();
+            let names: Vec<String> = assign.iter().map(|&i| base_name(&reactants[i])).collect();
+            for (mut products, n_water) in outcomes {
+                let mut hints: Vec<String> = (0..products.len())
+                    .map(|pi| {
+                        let mut h = r.product_hint(pi, lang).unwrap_or_default();
+                        for (t, nm) in names.iter().enumerate() {
+                            h = h.replace(&format!("{{{}}}", t + 1), nm);
                         }
+                        h
+                    })
+                    .collect();
+                let mut idxs = assign.clone();
+                let mut c_in = vec![];
+                let mut c_out = vec![];
+                for _ in 0..r.n_water_in() {
+                    c_in.push("H2O".to_string());
+                }
+                for _ in 0..n_water {
+                    c_out.push("H2O".to_string());
+                }
+                if let Some(cf) = &r.def.cofactor_in {
+                    match cofactor(cf) {
+                        Some(j) if !idxs.contains(&j) => idxs.push(j),
+                        _ => c_in.push(cf.clone()),
                     }
                 }
-                // retro-aldol: C(=O)–Cα–Cβ(OH)
-                for alpha in heavy_neighbors(m, c) {
-                    if alpha == o || m.atoms[alpha].z != 6 || !only_single(m, alpha) {
-                        continue;
-                    }
-                    for beta in heavy_neighbors(m, alpha) {
-                        if beta == c || m.atoms[beta].z != 6 || !only_single(m, beta) || m.total_h(beta) == 0 {
-                            continue;
-                        }
-                        for ob in heavy_neighbors(m, beta) {
-                            if m.atoms[ob].z == 8 && m.total_h(ob) > 0 && heavy_neighbors(m, ob).len() == 1 {
-                                let mut mm = m.clone();
-                                let before = mm.components().len();
-                                cut(&mut mm, alpha, beta);
-                                set_order(&mut mm, beta, ob, BondOrder::Double);
-                                if mm.components().len() > before {
-                                    let parts = split_products(&mm);
-                                    out.push(Cand::new("retro_aldol", vec![i], parts, vec![tr3!(lang, "{} (ketone fragment)", "{} (fragment cétonique)", "{} (fragmento cetónico)", base), tr3!(lang, "{} (carbonyl fragment)", "{} (fragment carbonylé)", "{} (fragmento carbonílico)", base)]));
-                                }
-                            }
-                        }
+                if let Some(cf) = &r.def.cofactor_out {
+                    if let Some(e) = lib_get(cf) {
+                        products.push(e.mol.clone());
+                        hints.push(cf.clone());
                     }
                 }
-                // cyclisation into a hemiacetal (5 or 6 membered ring)
-                for (oa, kind) in alcohol_o(g) {
-                    if let Some(path) = shortest_path(m, oa, c) {
-                        let ring = path.len();
-                        if (ring == 5 || ring == 6) && !path.contains(&o) {
-                            let mut mm = m.clone();
-                            set_order(&mut mm, c, o, BondOrder::Single);
-                            join(&mut mm, c, oa, BondOrder::Single);
-                            let mut cd = Cand::new("hemiacetal_cyclization", vec![i], vec![mm], vec![tr3!(lang, "{} (cyclic hemiacetal)", "{} (hémiacétal cyclique)", "{} (hemiacetal cíclico)", base)]);
-                            cd.dg0 = Some(if ring == 6 { -20.0 } else { -10.0 });
-                            cd.ea_adj = class_penalty(kind) * 0.25;
-                            out.push(cd);
-                        }
-                    }
-                }
-            }
-            _ => {}
-        }
-    }
-    // alcohol oxidation with NAD+ supplied by a dehydrogenase present in the environment
-    let rule = find_rule("alcohol_oxidation");
-    if rule.enzymes.iter().any(|e| env_has(env, e)) {
-        for (o, kind) in alcohol_o(g) {
-            if let Some(cd) = oxidation_cand(lang, i, None, m, o, kind, &base) {
-                out.push(cd);
-            }
-        }
-    }
-}
-
-fn oxidation_cand(lang: Lang, i: usize, nad: Option<usize>, m: &Molecule, o: AtomId, kind: GroupKind, base: &str) -> Option<Cand> {
-    if kind == GroupKind::TertiaryAlcohol {
-        return None;
-    }
-    let c = heavy_neighbors(m, o).first().copied()?;
-    let mut mm = m.clone();
-    set_order(&mut mm, c, o, BondOrder::Double);
-    let nm = if kind == GroupKind::PrimaryAlcohol { tr3!(lang, "{} (aldehyde)", "{} (aldéhyde)", "{} (aldehído)", base) } else { tr3!(lang, "{} (ketone)", "{} (cétone)", "{} (cetona)", base) };
-    let mut products = vec![mm];
-    products.push(lib_get("NADH")?.mol.clone());
-    let mut cd = Cand::new("alcohol_oxidation", match nad { Some(j) => vec![i, j], None => vec![i] }, products, vec![nm, "NADH".into()]);
-    cd.dg0 = Some(if kind == GroupKind::PrimaryAlcohol { 24.0 } else { 21.0 });
-    if nad.is_none() {
-        cd.extra_in.push("NAD+".into());
-    }
-    cd.extra_out.push("H+".into());
-    Some(cd)
-}
-
-// --- binary generic rules -----------------------------------------------------
-
-fn binary_candidates(lang: Lang, i: usize, j: usize, a: &Molecule, ga: &[FunctionalGroup], b: &Molecule, gb: &[FunctionalGroup], out: &mut Vec<Cand>) {
-    let (na, nb) = (base_name(a), base_name(b));
-    // phosphorylation: i = ATP-like donor, j = alcohol
-    // acceptors are not already phosphorylated (curated steps cover phosphosugar kinases)
-    let b_has_p = b.atoms.iter().any(|x| x.z == 15);
-    for (p, ob) in terminal_phosphates(a) {
-        if b_has_p {
-            break;
-        }
-        for (oa, kind) in alcohol_o(gb) {
-            let (mut mm, off) = merged(b, a);
-            let (p, ob) = (p + off, ob + off);
-            join(&mut mm, oa, p, BondOrder::Single);
-            cut(&mut mm, p, ob);
-            let parts = split_products(&mm);
-            if parts.len() == 2 {
-                let mut c = Cand::new("phosphorylation_atp", vec![j, i], parts, vec![tr3!(lang, "{} (O{}-phosphate)", "{} (O{}-phosphate)", "{} (O{}-fosfato)", nb, oa + 1), tr3!(lang, "{} (dephosphorylated)", "{} (déphosphorylé)", "{} (desfosforilado)", na)]);
-                c.ea_adj = class_penalty(kind);
-                out.push(c);
-            }
-        }
-    }
-    // condensations: i = carboxylic acid, j = alcohol / amine
-    for ga_ in ga.iter().filter(|x| x.kind == GroupKind::CarboxylicAcid) {
-        let (cc, oh) = (ga_.atoms[0], ga_.atoms[2]);
-        for (oa, kind) in alcohol_o(gb) {
-            let (mut mm, off) = merged(a, b);
-            cut(&mut mm, cc, oh);
-            join(&mut mm, cc, oa + off, BondOrder::Single);
-            let parts = split_products(&mm);
-            if parts.len() == 1 {
-                let mut c = Cand::new("esterification", vec![i, j], parts, vec![tr3!(lang, "Ester of {} and {}", "Ester de {} et {}", "Éster de {} y {}", na, nb)]);
-                c.extra_out.push("H2O".into());
-                c.ea_adj = class_penalty(kind) * 0.5;
-                out.push(c);
-            }
-        }
-        for gn in gb.iter().filter(|x| matches!(x.kind, GroupKind::PrimaryAmine | GroupKind::SecondaryAmine)) {
-            let nn = gn.center;
-            if b.total_h(nn) == 0 {
-                continue;
-            }
-            let (mut mm, off) = merged(a, b);
-            cut(&mut mm, cc, oh);
-            join(&mut mm, cc, nn + off, BondOrder::Single);
-            let parts = split_products(&mm);
-            if parts.len() == 1 {
-                let mut c = Cand::new("amide_formation", vec![i, j], parts, vec![tr3!(lang, "Amide of {} and {}", "Amide de {} et {}", "Amida de {} y {}", na, nb)]);
-                c.extra_out.push("H2O".into());
-                out.push(c);
-            }
-        }
-    }
-    // oxidation with an explicit NAD+ reactant (i = alcohol, j = NAD+)
-    if is_species(b, "NAD+") {
-        for (o, kind) in alcohol_o(ga) {
-            if let Some(c) = oxidation_cand(lang, i, Some(j), a, o, kind, &na) {
+                c_out.extend(r.def.extra_out.iter().cloned());
+                let mut c = Cand::new(&r.def.id, idxs, products, hints);
+                c.extra_in = c_in;
+                c.extra_out = c_out;
                 out.push(c);
             }
         }
@@ -866,7 +500,6 @@ fn curated_candidates(lang: Lang, reactants: &[Molecule], out: &mut Vec<Cand>) {
         }
         let hints = prods.iter().map(|p| lib_get(p).map(|e| lib_name(e, lang)).unwrap_or_default()).collect();
         let mut c = Cand::new(&rule.id, used, products, hints);
-        c.curated = true;
         c.class = rule.class.clone();
         out.push(c);
     }
@@ -884,11 +517,6 @@ fn env_has(env: &Environment, enzyme: &str) -> bool {
     })
 }
 
-fn all_rules_map() -> &'static Vec<ReactionRule> {
-    static R: OnceLock<Vec<ReactionRule>> = OnceLock::new();
-    R.get_or_init(builtin_rules)
-}
-
 /// Eyring rate constant for an activation free energy in kJ/mol at temperature `t`.
 pub fn eyring_rate(ea_kj: f64, t: f64) -> f64 {
     (K_B * t / H_PLANCK) * (-ea_kj / (R_KJ * t)).exp()
@@ -898,21 +526,16 @@ fn is_counted(label: &str) -> bool {
     label != "H2O" && label != "H+"
 }
 
-/// Enumerate possible reactions among `reactants` and rank them probabilistically.
+/// Enumerate possible reactions among `reactants` with the built-in rules and rank them.
 pub fn predict(reactants: &[Molecule], env: &Environment) -> Vec<ReactionOutcome> {
-    let n = reactants.len();
+    predict_with(reactants, env, builtin_ref())
+}
+
+/// Like [`predict`] with a custom [`RuleSet`] (curated glycolysis steps always apply and keep priority).
+pub fn predict_with(reactants: &[Molecule], env: &Environment, ruleset: &RuleSet) -> Vec<ReactionOutcome> {
     let groups: Vec<Vec<FunctionalGroup>> = reactants.iter().map(detect_groups).collect();
     let mut cands: Vec<Cand> = Vec::new();
-    for i in 0..n {
-        unary_candidates(i, &reactants[i], &groups[i], env, &mut cands);
-    }
-    for i in 0..n {
-        for j in 0..n {
-            if i != j {
-                binary_candidates(env.lang, i, j, &reactants[i], &groups[i], &reactants[j], &groups[j], &mut cands);
-            }
-        }
-    }
+    smirks_candidates(env.lang, reactants, ruleset, &mut cands);
     let n_generic = cands.len();
     curated_candidates(env.lang, reactants, &mut cands);
 
@@ -950,7 +573,7 @@ pub fn predict(reactants: &[Molecule], env: &Environment) -> Vec<ReactionOutcome
         let mut r = c.reactants.clone();
         r.sort();
         let ks = keyset(&c);
-        if idx < n_generic && curated_fam.iter().any(|(cr, fam)| *cr == r && fam.contains(&c.rule_id.as_str())) {
+        if idx < n_generic && curated_fam.iter().any(|(cr, fam)| *cr == r && fam.iter().any(|f| c.rule_id.starts_with(f))) {
             continue;
         }
         if idx < n_generic && curated_keys.iter().any(|(cr, ck)| *cr == r && *ck == ks) {
@@ -966,15 +589,23 @@ pub fn predict(reactants: &[Molecule], env: &Environment) -> Vec<ReactionOutcome
 
     let t = env.temperature_k;
     let rt = R_KJ * t;
-    let rules = all_rules_map();
     let mut outs: Vec<ReactionOutcome> = Vec::new();
     for c in kept {
-        let Some(rule) = rules.iter().find(|r| r.id == c.rule_id) else { continue };
+        let sm = ruleset.get(&c.rule_id);
+        let curated_rule = curated_rules().iter().find(|(r, _, _)| r.id == c.rule_id).map(|(r, _, _)| r);
+        let Some(rule) = sm.map(|r| &r.rule).or(curated_rule) else { continue };
         let cat_enzyme = rule.enzymes.iter().find(|e| env_has(env, e));
         let needs_mg = rule.class == "Kinase";
         let phos = c.reactants.iter().any(|&i| groups[i].iter().any(|g| g.kind == GroupKind::PhosphateMonoester));
-        let needs_phos = matches!(rule.id.as_str(), "aldose_ketose" | "retro_aldol");
+        let needs_phos = sm.map(|r| r.def.catalysis_needs.as_deref() == Some("phosphate")).unwrap_or(false);
         let catalyzed = cat_enzyme.is_some() && (!needs_mg || env.magnesium) && (!needs_phos || phos);
+        if let Some(sr) = sm {
+            // cofactor-dependent rules (e.g. NAD+ oxidations) need the cofactor itself or a catalysing enzyme
+            let cofactor_present = sr.def.cofactor_in.as_ref().map(|cf| c.extra_in.iter().all(|x| x != cf)).unwrap_or(true);
+            if !cofactor_present && !catalyzed {
+                continue;
+            }
+        }
         let dg0 = c.dg0.unwrap_or(rule.delta_g0);
         // labels and species count
         let react_labels: Vec<String> = c.reactants.iter().map(|&i| label(&reactants[i], true)).chain(c.extra_in.iter().cloned()).collect();
@@ -1007,7 +638,7 @@ pub fn predict(reactants: &[Molecule], env: &Environment) -> Vec<ReactionOutcome
         }
         outs.push(ReactionOutcome {
             rule_id: rule.id.clone(),
-            rule_name: rule_name(rule, env.lang),
+            rule_name: sm.map(|r| r.name(env.lang)).unwrap_or_else(|| rule_name(rule, env.lang)),
             reactant_indices: c.reactants,
             products,
             equation,

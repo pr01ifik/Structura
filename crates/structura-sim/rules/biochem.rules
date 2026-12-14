@@ -1,0 +1,409 @@
+# Structura biochemical reaction rules (SMIRKS).
+#
+# Format: one block per rule, introduced by `[rule_id]`. Lines are `key = value`; `#` starts a
+# comment; blank lines are ignored. Repeatable keys: product_exclude.
+#
+#   name.en / name.fr / name.es   display name per language (en is the fallback)
+#   desc.en / desc.fr / desc.es   short mechanism description
+#   class                         reaction class (the class "Kinase" needs Mg2+ for catalysis)
+#   enzymes                       comma-separated enzymes (exact, case-insensitive names)
+#   ea_uncatalyzed, ea_catalyzed  activation free energies, kJ/mol (effective constants)
+#   delta_g0                      standard free energy dG0', kJ/mol
+#   smirks                        reaction SMIRKS; every atom must be mapped (:n) unless it is to be
+#                                 deleted. A reactant template `[OH2]` is solvent water (implicit).
+#                                 Water produced is dropped from the product list.
+#   parent                        (optional) template number whose molecule names the products
+#   prodN.en/.fr/.es              (optional) name of the N-th product; {1}, {2} = names of the
+#                                 molecules matching reactant templates 1 and 2 (never stacked)
+#   cofactor_in / cofactor_out    (optional) named cofactors, e.g. NAD+ / NADH (NAD+ may be an
+#                                 explicit reactant or supplied by a listed enzyme)
+#   extra_out                     (optional) comma-separated small products, e.g. H+
+#   product_exclude               (optional, repeatable) SMARTS: discard outcomes where a product matches
+#   catalysis_needs               (optional) `phosphate`: enzymes only act on phosphorylated substrates
+#   reversible = true             (optional) also create `<id>_rev` with the SMIRKS sides swapped
+#
+# Curated whole-molecule glycolysis steps (hexokinase, PFK-1, aldolase, ...) live in Rust and keep priority.
+
+
+[phosphorylation_atp]
+name.en = Phosphorylation of an alcohol by ATP
+name.fr = Phosphorylation d'un alcool par l'ATP
+name.es = Fosforilación de un alcohol por ATP
+desc.en = Nucleophilic attack of the alcohol on the γ-phosphate of ATP (Mg²⁺): ROH + ATP → ROPO₃ + ADP. Primary alcohols preferred.
+desc.fr = Attaque nucléophile de l'alcool sur le phosphate γ de l'ATP (Mg²⁺) : ROH + ATP → ROPO₃ + ADP. Alcools primaires favorisés.
+desc.es = Ataque nucleófilo del alcohol sobre el fosfato γ del ATP (Mg²⁺): ROH + ATP → ROPO₃ + ADP. Se favorecen los alcoholes primarios.
+class = Kinase
+enzymes = hexokinase, glucokinase, fructokinase, galactokinase
+ea_uncatalyzed = 110.0
+ea_catalyzed = 48.0
+delta_g0 = -16.7
+smirks = [CH2;X4;!$(C([OH])O):1][OH:2].[P:4](=[O:5])([OH:6])([OH:3])[O:7][P:8](=[O:9])[O:10][P:11]>>[CH2:1][O:2][P:4](=[O:5])([OH:6])[OH:3].[OH:7][P:8](=[O:9])[O:10][P:11]
+parent = 1
+prod1.en = {1} (phosphorylated)
+prod1.fr = {1} (phosphorylé)
+prod1.es = {1} (fosforilado)
+prod2.en = {2} (dephosphorylated)
+prod2.fr = {2} (déphosphorylé)
+prod2.es = {2} (desfosforilado)
+product_exclude = [#6]O[PX4].[#6]O[PX4]
+
+[phosphorylation_atp_secondary]
+name.en = Phosphorylation of an alcohol by ATP (secondary alcohol)
+name.fr = Phosphorylation d'un alcool par l'ATP (alcool secondaire)
+name.es = Fosforilación de un alcohol por ATP (alcohol secundario)
+desc.en = Nucleophilic attack of the alcohol on the γ-phosphate of ATP (Mg²⁺): ROH + ATP → ROPO₃ + ADP. Primary alcohols preferred.
+desc.fr = Attaque nucléophile de l'alcool sur le phosphate γ de l'ATP (Mg²⁺) : ROH + ATP → ROPO₃ + ADP. Alcools primaires favorisés.
+desc.es = Ataque nucleófilo del alcohol sobre el fosfato γ del ATP (Mg²⁺): ROH + ATP → ROPO₃ + ADP. Se favorecen los alcoholes primarios.
+class = Kinase
+enzymes = hexokinase, glucokinase, fructokinase, galactokinase
+ea_uncatalyzed = 122.0
+ea_catalyzed = 60.0
+delta_g0 = -16.7
+smirks = [CX4;H1;!$(C([OH])O):1][OH:2].[P:4](=[O:5])([OH:6])([OH:3])[O:7][P:8](=[O:9])[O:10][P:11]>>[C:1][O:2][P:4](=[O:5])([OH:6])[OH:3].[OH:7][P:8](=[O:9])[O:10][P:11]
+parent = 1
+prod1.en = {1} (phosphorylated)
+prod1.fr = {1} (phosphorylé)
+prod1.es = {1} (fosforilado)
+prod2.en = {2} (dephosphorylated)
+prod2.fr = {2} (déphosphorylé)
+prod2.es = {2} (desfosforilado)
+product_exclude = [#6]O[PX4].[#6]O[PX4]
+
+[phosphorylation_atp_tertiary]
+name.en = Phosphorylation of an alcohol by ATP (tertiary alcohol)
+name.fr = Phosphorylation d'un alcool par l'ATP (alcool tertiaire)
+name.es = Fosforilación de un alcohol por ATP (alcohol terciario)
+desc.en = Nucleophilic attack of the alcohol on the γ-phosphate of ATP (Mg²⁺): ROH + ATP → ROPO₃ + ADP. Primary alcohols preferred.
+desc.fr = Attaque nucléophile de l'alcool sur le phosphate γ de l'ATP (Mg²⁺) : ROH + ATP → ROPO₃ + ADP. Alcools primaires favorisés.
+desc.es = Ataque nucleófilo del alcohol sobre el fosfato γ del ATP (Mg²⁺): ROH + ATP → ROPO₃ + ADP. Se favorecen los alcoholes primarios.
+class = Kinase
+enzymes = hexokinase, glucokinase, fructokinase, galactokinase
+ea_uncatalyzed = 130.0
+ea_catalyzed = 68.0
+delta_g0 = -16.7
+smirks = [CX4;H0;!$(C([OH])O):1][OH:2].[P:4](=[O:5])([OH:6])([OH:3])[O:7][P:8](=[O:9])[O:10][P:11]>>[C:1][O:2][P:4](=[O:5])([OH:6])[OH:3].[OH:7][P:8](=[O:9])[O:10][P:11]
+parent = 1
+prod1.en = {1} (phosphorylated)
+prod1.fr = {1} (phosphorylé)
+prod1.es = {1} (fosforilado)
+prod2.en = {2} (dephosphorylated)
+prod2.fr = {2} (déphosphorylé)
+prod2.es = {2} (desfosforilado)
+product_exclude = [#6]O[PX4].[#6]O[PX4]
+
+[dephosphorylation]
+name.en = Dephosphorylation of a phosphate monoester
+name.fr = Déphosphorylation d'un phosphomonoester
+name.es = Desfosforilación de un monoéster de fosfato
+desc.en = Hydrolysis of the P–O–C bond: ROPO₃ + H₂O → ROH + Pi.
+desc.fr = Hydrolyse de la liaison P–O–C : ROPO₃ + H₂O → ROH + Pi.
+desc.es = Hidrólisis del enlace P–O–C: ROPO₃ + H₂O → ROH + Pi.
+class = Hydrolyse
+enzymes = phosphatase, alkaline phosphatase, glucose-6-phosphatase, fructose-1, 6-bisphosphatase
+ea_uncatalyzed = 120.0
+ea_catalyzed = 60.0
+delta_g0 = -13.8
+smirks = [CX4:1][O:2][P:3](=[O:4])([OH:5])[OH:6].[OH2:7]>>[C:1][OH:2].[OH:7][P:3](=[O:4])([OH:5])[OH:6]
+parent = 1
+prod1.en = {1} (dephosphorylated)
+prod1.fr = {1} (déphosphorylé)
+prod1.es = {1} (desfosforilado)
+prod2.en = Pi
+prod2.fr = Pi
+prod2.es = Pi
+
+[ester_hydrolysis]
+name.en = Ester hydrolysis
+name.fr = Hydrolyse d'un ester
+name.es = Hidrólisis de un éster
+desc.en = RCOOR' + H₂O → RCOOH + R'OH.
+desc.fr = RCOOR' + H₂O → RCOOH + R'OH.
+desc.es = RCOOR' + H₂O → RCOOH + R'OH.
+class = Hydrolyse
+enzymes = esterase, lipase
+ea_uncatalyzed = 105.0
+ea_catalyzed = 55.0
+delta_g0 = -20.0
+smirks = [CX3:1](=[O:2])[OX2;H0:3][#6:4].[OH2:5]>>[C:1](=[O:2])[OH:5].[OH:3][#6:4]
+parent = 1
+prod1.en = Carboxylic acid
+prod1.fr = Acide carboxylique
+prod1.es = Ácido carboxílico
+prod2.en = Alcohol
+prod2.fr = Alcool
+prod2.es = Alcohol
+
+[amide_hydrolysis]
+name.en = Amide (peptide bond) hydrolysis
+name.fr = Hydrolyse d'un amide (liaison peptidique)
+name.es = Hidrólisis de una amida (enlace peptídico)
+desc.en = RCONHR' + H₂O → RCOOH + R'NH₂.
+desc.fr = RCONHR' + H₂O → RCOOH + R'NH₂.
+desc.es = RCONHR' + H₂O → RCOOH + R'NH₂.
+class = Hydrolyse
+enzymes = protease, peptidase, trypsin, chymotrypsin, amidase
+ea_uncatalyzed = 135.0
+ea_catalyzed = 70.0
+delta_g0 = -10.0
+smirks = [CX3:1](=[O:2])[NX3:3].[OH2:4]>>[C:1](=[O:2])[OH:4].[N:3]
+parent = 1
+prod1.en = Carboxylic acid
+prod1.fr = Acide carboxylique
+prod1.es = Ácido carboxílico
+prod2.en = Amine
+prod2.fr = Amine
+prod2.es = Amina
+
+[glycoside_hydrolysis]
+name.en = Glycosidic bond hydrolysis
+name.fr = Hydrolyse d'une liaison glycosidique
+name.es = Hidrólisis de un enlace glucosídico
+desc.en = Anomeric acetal + H₂O → hemiacetal + alcohol.
+desc.fr = Acétal anomérique + H₂O → hémiacétal + alcool.
+desc.es = Acetal anomérico + H₂O → hemiacetal + alcohol.
+class = Hydrolyse
+enzymes = glycosidase, amylase, maltase, sucrase, invertase, lactase
+ea_uncatalyzed = 130.0
+ea_catalyzed = 55.0
+delta_g0 = -16.0
+smirks = [CX4:1]([OX2;H0:2][#6:3])[OX2;H0;!R:4][#6:5].[OH2:6]>>[C:1]([OX2:2][#6:3])[OH:6].[OH:4][#6:5]
+parent = 1
+prod1.en = {1} (hemiacetal)
+prod1.fr = {1} (hémiacétal)
+prod1.es = {1} (hemiacetal)
+prod2.en = Alcohol
+prod2.fr = Alcool
+prod2.es = Alcohol
+
+[anhydride_hydrolysis]
+name.en = Phosphoanhydride hydrolysis (terminal phosphate)
+name.fr = Hydrolyse d'un phosphoanhydride (phosphate terminal)
+name.es = Hidrólisis de un fosfoanhídrido (fosfato terminal)
+desc.en = P–O–P + H₂O → 2 P–OH (e.g. ATP + H₂O → ADP + Pi).
+desc.fr = P–O–P + H₂O → 2 P–OH (ex. ATP + H₂O → ADP + Pi).
+desc.es = P–O–P + H₂O → 2 P–OH (p. ej. ATP + H₂O → ADP + Pi).
+class = Hydrolyse
+enzymes = atpase, pyrophosphatase, apyrase
+ea_uncatalyzed = 110.0
+ea_catalyzed = 60.0
+delta_g0 = -30.5
+smirks = [P;$(P([OH])([OH])=O):1][OX2:2][P:3].[OH2:4]>>[P:1][OH:2].[OH:4][P:3]
+parent = 1
+prod1.en = Phosphate
+prod1.fr = Phosphate
+prod1.es = Fosfato
+prod2.en = Phosphate
+prod2.fr = Phosphate
+prod2.es = Fosfato
+
+[anhydride_hydrolysis_internal]
+name.en = Phosphoanhydride hydrolysis (internal bond)
+name.fr = Hydrolyse d'un phosphoanhydride (liaison interne)
+name.es = Hidrólisis de un fosfoanhídrido (enlace interno)
+desc.en = P–O–P + H₂O → 2 P–OH (e.g. ATP + H₂O → ADP + Pi).
+desc.fr = P–O–P + H₂O → 2 P–OH (ex. ATP + H₂O → ADP + Pi).
+desc.es = P–O–P + H₂O → 2 P–OH (p. ej. ATP + H₂O → ADP + Pi).
+class = Hydrolyse
+enzymes = atpase, pyrophosphatase, apyrase
+ea_uncatalyzed = 115.0
+ea_catalyzed = 60.0
+delta_g0 = -30.5
+smirks = [P;!$(P([OH])([OH])=O):1][OX2:2][P;!$(P([OH])([OH])=O):3].[OH2:4]>>[P:1][OH:2].[OH:4][P:3]
+parent = 1
+prod1.en = Phosphate
+prod1.fr = Phosphate
+prod1.es = Fosfato
+prod2.en = Phosphate
+prod2.fr = Phosphate
+prod2.es = Fosfato
+
+[esterification]
+name.en = Esterification
+name.fr = Estérification
+name.es = Esterificación
+desc.en = RCOOH + R'OH → RCOOR' + H₂O.
+desc.fr = RCOOH + R'OH → RCOOR' + H₂O.
+desc.es = RCOOH + R'OH → RCOOR' + H₂O.
+class = Condensation
+enzymes = lipase, esterase
+ea_uncatalyzed = 110.0
+ea_catalyzed = 60.0
+delta_g0 = 20.0
+smirks = [CX3:1](=[O:2])[OH:3].[CX4;!$(C([OH])O):4][OH:5]>>[C:1](=[O:2])[O:5][C:4].[OH2:3]
+parent = 1
+prod1.en = Ester of {1} and {2}
+prod1.fr = Ester de {1} et {2}
+prod1.es = Éster de {1} y {2}
+
+[amide_formation]
+name.en = Amide (peptide) bond formation
+name.fr = Formation d'une liaison amide (peptidique)
+name.es = Formación de un enlace amida (peptídico)
+desc.en = RCOOH + R'NH₂ → RCONHR' + H₂O.
+desc.fr = RCOOH + R'NH₂ → RCONHR' + H₂O.
+desc.es = RCOOH + R'NH₂ → RCONHR' + H₂O.
+class = Condensation
+enzymes = peptidyl transferase, ligase
+ea_uncatalyzed = 130.0
+ea_catalyzed = 70.0
+delta_g0 = 10.0
+smirks = [CX3:1](=[O:2])[OH:3].[NX3;H2,H1;!$(NC=O);!$(N-a):4]>>[C:1](=[O:2])[N:4].[OH2:3]
+parent = 1
+prod1.en = Amide of {1} and {2}
+prod1.fr = Amide de {1} et {2}
+prod1.es = Amida de {1} y {2}
+
+[alcohol_oxidation]
+name.en = Alcohol oxidation (NAD⁺ → NADH) (primary)
+name.fr = Oxydation d'un alcool (NAD⁺ → NADH) (primaire)
+name.es = Oxidación de un alcohol (NAD⁺ → NADH) (primario)
+desc.en = Hydride transfer: primary alcohol → aldehyde, secondary → ketone; NAD⁺ cofactor.
+desc.fr = Transfert d'hydrure : alcool primaire → aldéhyde, secondaire → cétone ; cofacteur NAD⁺.
+desc.es = Transferencia de hidruro: alcohol primario → aldehído, secundario → cetona; cofactor NAD⁺.
+class = Oxydoréductase
+enzymes = alcohol dehydrogenase, dehydrogenase, lactate dehydrogenase
+ea_uncatalyzed = 125.0
+ea_catalyzed = 65.0
+delta_g0 = 24.0
+smirks = [CH2;X4;!$(C([OH])O):1][OH:2]>>[C:1]=[O:2]
+parent = 1
+prod1.en = {1} (aldehyde)
+prod1.fr = {1} (aldéhyde)
+prod1.es = {1} (aldehído)
+cofactor_in = NAD+
+cofactor_out = NADH
+extra_out = H+
+
+[alcohol_oxidation_secondary]
+name.en = Alcohol oxidation (NAD⁺ → NADH) (secondary)
+name.fr = Oxydation d'un alcool (NAD⁺ → NADH) (secondaire)
+name.es = Oxidación de un alcohol (NAD⁺ → NADH) (secundario)
+desc.en = Hydride transfer: primary alcohol → aldehyde, secondary → ketone; NAD⁺ cofactor.
+desc.fr = Transfert d'hydrure : alcool primaire → aldéhyde, secondaire → cétone ; cofacteur NAD⁺.
+desc.es = Transferencia de hidruro: alcohol primario → aldehído, secundario → cetona; cofactor NAD⁺.
+class = Oxydoréductase
+enzymes = alcohol dehydrogenase, dehydrogenase, lactate dehydrogenase
+ea_uncatalyzed = 125.0
+ea_catalyzed = 65.0
+delta_g0 = 21.0
+smirks = [CX4;H1;!$(C([OH])O):1][OH:2]>>[C:1]=[O:2]
+parent = 1
+prod1.en = {1} (ketone)
+prod1.fr = {1} (cétone)
+prod1.es = {1} (cetona)
+cofactor_in = NAD+
+cofactor_out = NADH
+extra_out = H+
+
+[keto_enol]
+name.en = Keto–enol tautomerism
+name.fr = Tautomérie céto-énolique
+name.es = Tautomería ceto-enólica
+desc.en = C(=O)–CH ⇌ C(OH)=C.
+desc.fr = C(=O)–CH ⇌ C(OH)=C.
+desc.es = C(=O)–CH ⇌ C(OH)=C.
+class = Tautomérisation
+enzymes = tautomerase, enolase
+ea_uncatalyzed = 130.0
+ea_catalyzed = 70.0
+delta_g0 = 40.0
+smirks = [CX4;!H0:1][CX3;!$(C(=O)[O,N,S]):2]=[O:3]>>[C:1]=[C:2][OH:3]
+parent = 1
+prod1.en = {1} (enol)
+prod1.fr = {1} (énol)
+prod1.es = {1} (enol)
+
+[aldose_ketose]
+name.en = Aldose ⇌ ketose isomerisation (enediol)
+name.fr = Isomérisation aldose ⇌ cétose (énediol)
+name.es = Isomerización aldosa ⇌ cetosa (enodiol)
+desc.en = Carbonyl shift through an enediol: CHO–CHOH ⇌ CH₂OH–C=O.
+desc.fr = Déplacement du carbonyle via un énediol : CHO–CHOH ⇌ CH₂OH–C=O.
+desc.es = Desplazamiento del carbonilo vía un enodiol: CHO–CHOH ⇌ CH₂OH–C=O.
+class = Isomérase
+enzymes = isomerase, xylose isomerase, glucose isomerase
+ea_uncatalyzed = 115.0
+ea_catalyzed = 58.0
+delta_g0 = 2.0
+smirks = [CX3;!$(C(=O)[O,N,S]):1](=[O:2])[CX4;!H0:3][OH:4]>>[C:1]([OH:2])[C:3]=[O:4]
+parent = 1
+prod1.en = {1} (isomer)
+prod1.fr = {1} (isomère)
+prod1.es = {1} (isómero)
+catalysis_needs = phosphate
+
+[retro_aldol]
+name.en = Retro-aldol cleavage of a β-hydroxy ketone
+name.fr = Rétro-aldolisation d'une β-hydroxycétone
+name.es = Retro-aldolización de una β-hidroxicetona
+desc.en = C(=O)–C–C(OH) → C(=O)–CH + O=C (Cα–Cβ cleavage).
+desc.fr = C(=O)–C–C(OH) → C(=O)–CH + O=C (coupure Cα–Cβ).
+desc.es = C(=O)–C–C(OH) → C(=O)–CH + O=C (ruptura Cα–Cβ).
+class = Aldolase
+enzymes = aldolase, fructose-bisphosphate aldolase
+ea_uncatalyzed = 120.0
+ea_catalyzed = 70.0
+delta_g0 = 23.8
+smirks = [CX3;!$(C(=O)[O,N,S]):1](=[O:2])[CX4:3]-;!@[CX4;!H0:4][OH:5]>>[C:1](=[O:2])[C:3].[C:4]=[O:5]
+parent = 1
+prod1.en = {1} (ketone fragment)
+prod1.fr = {1} (fragment cétonique)
+prod1.es = {1} (fragmento cetónico)
+prod2.en = {1} (carbonyl fragment)
+prod2.fr = {1} (fragment carbonylé)
+prod2.es = {1} (fragmento carbonílico)
+catalysis_needs = phosphate
+
+[hemiacetal_cyclization]
+name.en = Open chain → hemiacetal cyclisation (6-membered ring)
+name.fr = Cyclisation chaîne ouverte → hémiacétal (cycle à 6)
+name.es = Ciclación de cadena abierta → hemiacetal (anillo de 6)
+desc.en = Intramolecular addition of an OH to C=O (5- or 6-membered rings).
+desc.fr = Addition intramoléculaire d'un OH sur C=O (cycles à 5 ou 6 chaînons).
+desc.es = Adición intramolecular de un OH al C=O (anillos de 5 o 6 miembros).
+class = Cyclisation
+enzymes = mutarotase, aldose 1-epimerase
+ea_uncatalyzed = 75.0
+ea_catalyzed = 45.0
+delta_g0 = -20.0
+smirks = [CX3;!$(C(=O)[O,N,S]):1](=[O:2])[C:3][C:4][C:5][C:6][OH:7]>>[C:1]([OH:2])1[C:3][C:4][C:5][C:6][O:7]1
+parent = 1
+prod1.en = {1} (cyclic hemiacetal)
+prod1.fr = {1} (hémiacétal cyclique)
+prod1.es = {1} (hemiacetal cíclico)
+
+[hemiacetal_cyclization_5]
+name.en = Open chain → hemiacetal cyclisation (5-membered ring)
+name.fr = Cyclisation chaîne ouverte → hémiacétal (cycle à 5)
+name.es = Ciclación de cadena abierta → hemiacetal (anillo de 5)
+desc.en = Intramolecular addition of an OH to C=O (5- or 6-membered rings).
+desc.fr = Addition intramoléculaire d'un OH sur C=O (cycles à 5 ou 6 chaînons).
+desc.es = Adición intramolecular de un OH al C=O (anillos de 5 o 6 miembros).
+class = Cyclisation
+enzymes = mutarotase, aldose 1-epimerase
+ea_uncatalyzed = 75.0
+ea_catalyzed = 45.0
+delta_g0 = -10.0
+smirks = [CX3;!$(C(=O)[O,N,S]):1](=[O:2])[C:3][C:4][C:5][OH:6]>>[C:1]([OH:2])1[C:3][C:4][C:5][O:6]1
+parent = 1
+prod1.en = {1} (cyclic hemiacetal)
+prod1.fr = {1} (hémiacétal cyclique)
+prod1.es = {1} (hemiacetal cíclico)
+
+[hemiacetal_opening]
+name.en = Hemiacetal ring opening
+name.fr = Ouverture d'un hémiacétal
+name.es = Apertura de un hemiacetal
+desc.en = Hemiacetal → carbonyl + alcohol (mutarotation).
+desc.fr = Hémiacétal → carbonyle + alcool (mutarotation).
+desc.es = Hemiacetal → carbonilo + alcohol (mutarrotación).
+class = Cyclisation
+enzymes = mutarotase, aldose 1-epimerase
+ea_uncatalyzed = 95.0
+ea_catalyzed = 65.0
+delta_g0 = 20.0
+smirks = [CX4:1]([OH:2])[OX2;H0:3]>>[C:1]=[O:2].[OH:3]
+parent = 1
+prod1.en = {1} (open chain)
+prod1.fr = {1} (chaîne ouverte)
+prod1.es = {1} (cadena abierta)

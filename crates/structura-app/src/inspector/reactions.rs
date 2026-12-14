@@ -112,6 +112,27 @@ impl StructuraApp {
             }
             return;
         }
+        let mut to_net = false;
+        ui.horizontal(|ui| {
+            if ui.button(crate::i18n::tr("🕸 Exporter en réseau")).on_hover_text(crate::i18n::tr("Ouvrir ces réactions dans l'onglet Réseau (1 mM par réactif)")).clicked() {
+                to_net = true;
+            }
+        });
+        if to_net {
+            let mut reac: Vec<String> = vec![];
+            let mut prod: Vec<String> = vec![];
+            for o in &self.inspector.outcomes {
+                if let Ok(eq) = structura_lang::parse_equation(&o.equation) {
+                    reac.extend(eq.reactants.iter().map(|t| t.species.trim().to_string()));
+                    prod.extend(eq.products.iter().map(|t| t.species.trim().to_string()));
+                }
+            }
+            reac.sort();
+            reac.dedup();
+            let initial: Vec<(String, f64)> = reac.into_iter().filter(|n| !prod.contains(n)).map(|n| (n, 1.0)).collect();
+            let net = structura_lang::network::from_outcomes(&self.inspector.outcomes, &initial);
+            self.open_network(&net);
+        }
         let classes: std::collections::HashMap<String, String> = builtin_rules().into_iter().map(|r| (r.id, r.class)).collect();
         let mut apply: Option<usize> = None;
         for (i, o) in self.inspector.outcomes.iter().enumerate() {

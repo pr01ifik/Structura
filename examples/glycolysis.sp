@@ -8,7 +8,7 @@
 #   3.  F6P + ATP -> fructose-1,6-bisphosphate + ADP          (phosphofructokinase)
 #   4.  F1,6BP <=> DHAP + G3P                                 (aldolase)
 #
-# Lancer : cargo run --release -p structura-cli -- examples/glycolysis.sp
+# Lancer : cargo run --release -p structura-cli -- run examples/glycolysis.sp
 
 # Conditions physiologiques : 37 C, pH 7,4, Mg2+ present pour les kinases
 env temp=310.15 ph=7.4 enzymes=[hexokinase, phosphoglucomutase, phosphoglucoisomerase, phosphofructokinase, aldolase]

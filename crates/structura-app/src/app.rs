@@ -31,6 +31,7 @@ pub struct Toast {
 pub enum BottomTab {
     Equations,
     Script,
+    Network,
 }
 
 pub struct ViewOpts {
@@ -49,6 +50,7 @@ pub struct Dialogs {
     pub ptable: bool,
     pub about: bool,
     pub shortcuts: bool,
+    pub welcome: bool,
 }
 
 /// Surbrillance de contacts d'interaction sur le canevas : (pièce A, atomes A, pièce B, atomes B).
@@ -75,11 +77,14 @@ pub struct StructuraApp {
     pub toasts: Vec<Toast>,
     pub dialogs: Dialogs,
     pub bottom_tab: BottomTab,
+    pub net: crate::network::NetState,
+    pub online: crate::online::OnlineState,
     pub show_bottom: bool,
     pub show_palette: bool,
     pub show_inspector: bool,
     pub pending_port: Option<(u64, usize)>,
     pub flash: Vec<(u64, f64)>,
+    pub bad_flash: Vec<(u64, usize, f64)>,
     pub canvas_rect: egui::Rect,
     pub charge_cache: HashMap<u64, (u64, Vec<f64>)>,
     pub overlay: Option<OverlayPair>,
@@ -122,13 +127,16 @@ impl StructuraApp {
             eq: EqState::default(),
             console: ConsoleState::default(),
             toasts: Vec::new(),
-            dialogs: Dialogs::default(),
+            dialogs: Dialogs { welcome: cc.storage.map(|s| s.get_string("welcomed").is_none()).unwrap_or(true), ..Default::default() },
             bottom_tab: BottomTab::Equations,
-            show_bottom: true,
+            net: Default::default(),
+            online: Default::default(),
+            show_bottom: cc.storage.and_then(|s| s.get_string("show_bottom")).map(|v| v != "false").unwrap_or(true),
             show_palette: true,
             show_inspector: true,
             pending_port: None,
             flash: Vec::new(),
+            bad_flash: Vec::new(),
             canvas_rect: egui::Rect::NOTHING,
             charge_cache: HashMap::new(),
             overlay: None,
@@ -288,9 +296,11 @@ impl StructuraApp {
         self.handle_paste_events(ctx);
         self.handle_shortcuts(ctx);
         self.poll_simulation(ctx);
+        self.poll_network(ctx);
         self.toasts.retain(|t| self.now - t.born < 5.5);
         self.flash.retain(|(_, t)| self.now - *t < 1.2);
-        if !self.toasts.is_empty() || !self.flash.is_empty() {
+        self.bad_flash.retain(|(_, _, t)| self.now - *t < 1.0);
+        if !self.toasts.is_empty() || !self.flash.is_empty() || !self.bad_flash.is_empty() {
             ctx.request_repaint_after(std::time::Duration::from_millis(60));
         }
     }
@@ -486,6 +496,10 @@ impl StructuraApp {
                     self.dialogs.shortcuts = true;
                     ui.close();
                 }
+                if ui.button(crate::i18n::tr("Afficher l'accueil")).clicked() {
+                    self.dialogs.welcome = true;
+                    ui.close();
+                }
                 if ui.button(crate::i18n::tr("À propos de Structura")).clicked() {
                     self.dialogs.about = true;
                     ui.close();
@@ -673,6 +687,41 @@ impl StructuraApp {
     // ------------------------------------------------------------ dialogs
 
     fn dialogs_ui(&mut self, ctx: &egui::Context) {
+        if self.dialogs.welcome {
+            let c = theme::colors(self.dark());
+            let mut close = false;
+            egui::Window::new(crate::i18n::tr("Bienvenue dans Structura"))
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+                .show(ctx, |ui| {
+                    ui.set_max_width(420.0);
+                    ui.add_space(theme::S1);
+                    for (icon, t, d) in [
+                        ("✏", crate::i18n::tr("Dessinez"), crate::i18n::tr("Utilisez les outils de gauche ; les modifications qui violeraient les valences sont refusées.")),
+                        ("🧱", crate::i18n::tr("Assemblez"), crate::i18n::tr("Glissez des briques ou des molécules depuis la palette, puis passez en mode Lego pour les assembler.")),
+                        ("⚗", crate::i18n::tr("Prédisez"), crate::i18n::tr("Le panneau de droite prédit les réactions, les interactions et simule les réseaux.")),
+                    ] {
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(icon).size(26.0).color(c.accent));
+                            ui.vertical(|ui| {
+                                ui.label(RichText::new(t).strong());
+                                ui.label(theme::dim(ui, d));
+                            });
+                        });
+                        ui.add_space(theme::S2);
+                    }
+                    ui.add_space(theme::S4);
+                    ui.vertical_centered(|ui| {
+                        if theme::primary_button(ui, crate::i18n::tr("Commencer")).clicked() {
+                            close = true;
+                        }
+                    });
+                });
+            if close {
+                self.dialogs.welcome = false;
+            }
+        }
         if self.dialogs.marvin {
             self.marvin_dialog(ctx);
         }
@@ -828,6 +877,10 @@ fn demo_ethanol() -> Molecule {
 impl eframe::App for StructuraApp {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         storage.set_string("lang", crate::i18n::get().code().to_string());
+        storage.set_string("show_bottom", self.show_bottom.to_string());
+        if !self.dialogs.welcome {
+            storage.set_string("welcomed", "1".into());
+        }
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
@@ -841,14 +894,6 @@ impl eframe::App for StructuraApp {
             .frame(egui::Frame::new().fill(c.bg_panel).inner_margin(Margin::symmetric(12, 4)))
             .show(ui, |ui| self.status_bar(ui));
 
-        if self.show_bottom {
-            egui::Panel::bottom("bottom")
-                .resizable(true)
-                .default_size(250.0)
-                .size_range(120.0..=600.0)
-                .frame(panel_frame)
-                .show(ui, |ui| self.bottom_panel(ui));
-        }
         if self.show_palette {
             egui::Panel::left("palette")
                 .resizable(true)
@@ -870,6 +915,23 @@ impl eframe::App for StructuraApp {
                 .frame(panel_frame)
                 .show(ui, |ui| self.inspector_ui(ui));
         }
+        if self.show_bottom {
+            egui::Panel::bottom("bottom")
+                .resizable(true)
+                .default_size(200.0)
+                .size_range(100.0..=600.0)
+                .frame(panel_frame)
+                .show(ui, |ui| self.bottom_panel(ui));
+        }
+        else {
+            egui::Panel::bottom("bottom_collapsed")
+                .frame(egui::Frame::new().fill(c.bg_panel).inner_margin(Margin::symmetric(10, 2)))
+                .show(ui, |ui| {
+                    if ui.small_button(crate::i18n::tr("▲ Équations · Script · Réseau")).clicked() {
+                        self.show_bottom = true;
+                    }
+                });
+        }
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(c.bg_canvas))
             .show(ui, |ui| self.show_canvas(ui));
@@ -884,6 +946,7 @@ impl StructuraApp {
         ui.horizontal(|ui| {
             ui.selectable_value(&mut self.bottom_tab, BottomTab::Equations, crate::i18n::tr("⚗ Équations"));
             ui.selectable_value(&mut self.bottom_tab, BottomTab::Script, crate::i18n::tr("⌨ Script"));
+            ui.selectable_value(&mut self.bottom_tab, BottomTab::Network, crate::i18n::tr("🕸 Réseau"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.small_button("✕").on_hover_text(crate::i18n::tr("Masquer le panneau")).clicked() {
                     self.show_bottom = false;
@@ -894,6 +957,7 @@ impl StructuraApp {
         match self.bottom_tab {
             BottomTab::Equations => self.equation_ui(ui),
             BottomTab::Script => self.console_ui(ui),
+            BottomTab::Network => self.network_ui(ui),
         }
     }
 }

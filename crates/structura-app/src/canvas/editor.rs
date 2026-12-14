@@ -11,6 +11,17 @@ use crate::document::Piece;
 use crate::theme::{self, Colors};
 
 const BOND_LEN: f64 = 1.5;
+/// Étirement maximal d'une liaison lors d'un déplacement manuel, relatif à la somme des rayons
+/// covalents des deux éléments (au-delà, ce n'est plus chimique). Unités du canevas ≈ Å.
+const MAX_STRETCH: f64 = 1.3;
+
+fn max_bond_len(za: u8, zb: u8) -> f64 {
+    let r = |z: u8| match structura_core::element(z).covalent_radius {
+        r if r > 0.0 => r,
+        _ => BOND_LEN / 2.0, // atome factice / groupe R
+    };
+    (r(za) + r(zb)) * MAX_STRETCH
+}
 
 // ------------------------------------------------------------------ géométrie
 
@@ -223,6 +234,46 @@ fn stereo_of(tool: BondTool) -> BondStereo {
 
 // ------------------------------------------------------------------ actions sur l'état
 
+type EditFn = Box<dyn FnOnce(&mut Molecule)>;
+
+/// Modification (sur une molécule) produite par un outil sur la cible survolée.
+pub fn edit_for(tool: Tool, h: Hover) -> Option<EditFn> {
+    match (tool, h) {
+        (Tool::Atom(z), Hover::Atom(_, a)) => Some(Box::new(move |m: &mut Molecule| {
+            if let Some(at) = m.atoms.get_mut(a) {
+                at.z = z;
+                at.label = None;
+                at.aromatic = false;
+                at.explicit_h = None;
+            }
+        })),
+        (Tool::Bond(bt), Hover::Atom(_, a)) => Some(Box::new(move |m: &mut Molecule| {
+            let ang = free_angle(m, a);
+            let pos = m.atoms[a].pos;
+            let n = m.add_atom(Atom::new(6).at(pos.x + BOND_LEN * ang.cos(), pos.y + BOND_LEN * ang.sin()));
+            let bi = m.add_bond(a, n, order_of(bt));
+            m.bonds[bi].stereo = stereo_of(bt);
+        })),
+        (Tool::Bond(bt), Hover::Bond(_, b)) => Some(Box::new(move |m: &mut Molecule| {
+            if let Some(bd) = m.bonds.get(b).cloned() {
+                apply_bond_tool(m, bd.a, bd.b, bt);
+            }
+        })),
+        (Tool::Ring(t), Hover::Atom(_, a)) => Some(Box::new(move |m: &mut Molecule| add_ring(m, t, Anchor::Atom(a)))),
+        (Tool::Ring(t), Hover::Bond(_, b)) => Some(Box::new(move |m: &mut Molecule| {
+            if let Some(bd) = m.bonds.get(b).cloned() {
+                add_ring(m, t, Anchor::Bond(bd.a, bd.b));
+            }
+        })),
+        (Tool::Charge(d), Hover::Atom(_, a)) => Some(Box::new(move |m: &mut Molecule| {
+            if let Some(at) = m.atoms.get_mut(a) {
+                at.charge = (at.charge + d).clamp(-4, 4);
+            }
+        })),
+        _ => None,
+    }
+}
+
 impl StructuraApp {
     fn new_atom_piece(&mut self, z: u8, at: Vec2) -> u64 {
         let mut m = Molecule::new("");
@@ -236,6 +287,56 @@ impl StructuraApp {
         match self.tool {
             Tool::Atom(z) => z,
             _ => 6,
+        }
+    }
+
+    /// Refus d'une modification illégale : toast rouge + clignotement des atomes fautifs.
+    pub fn refuse_edit(&mut self, pid: u64, issues: &[structura_core::valence::ValenceIssue]) {
+        let lang = crate::i18n::get();
+        if let Some(i) = issues.first() {
+            let extra = if issues.len() > 1 { format!(" (+{})", issues.len() - 1) } else { String::new() };
+            self.toast(ToastKind::Err, format!("{}{}", i.message(lang), extra));
+        }
+        for i in issues {
+            self.bad_flash.push((pid, i.atom, self.now));
+        }
+    }
+
+    /// Applique une édition à une pièce uniquement si elle respecte les valences.
+    /// L'étape d'annulation n'est créée qu'en cas de succès.
+    pub fn guarded_edit(&mut self, pid: u64, f: impl FnOnce(&mut Molecule)) -> bool {
+        let Some(p) = self.doc.piece(pid) else { return false };
+        let mut trial = p.molecule.clone();
+        match trial.try_edit(f) {
+            Ok(()) => {
+                self.checkpoint();
+                if let Some(p) = self.doc.piece_mut(pid) {
+                    p.molecule = trial;
+                }
+                true
+            }
+            Err(iss) => {
+                self.refuse_edit(pid, &iss);
+                false
+            }
+        }
+    }
+
+    /// Atomes qui deviendraient illégaux si l'outil courant était appliqué sous le curseur.
+    pub fn illegal_preview(&self) -> Vec<(u64, usize)> {
+        if self.mode != Mode::Structure {
+            return vec![];
+        }
+        let pid = match self.hover {
+            Hover::Atom(p, _) | Hover::Bond(p, _) => p,
+            _ => return vec![],
+        };
+        let Some(f) = edit_for(self.tool, self.hover) else { return vec![] };
+        let Some(pc) = self.doc.piece(pid) else { return vec![] };
+        let mut t = pc.molecule.clone();
+        match t.try_edit(f) {
+            Ok(()) => vec![],
+            Err(v) => v.into_iter().map(|i| (pid, i.atom)).collect(),
         }
     }
 
@@ -254,17 +355,6 @@ impl StructuraApp {
         self.doc.normalize_piece(pid);
         self.hover = Hover::None;
         self.fix_active();
-    }
-
-    fn add_substituent(&mut self, pid: u64, a: usize, z: u8, tool: BondTool) -> Option<usize> {
-        let p = self.doc.piece_mut(pid)?;
-        let m = &mut p.molecule;
-        let ang = free_angle(m, a);
-        let pos = m.atoms[a].pos;
-        let n = m.add_atom(Atom::new(z).at(pos.x + BOND_LEN * ang.cos(), pos.y + BOND_LEN * ang.sin()));
-        let bi = m.add_bond(a, n, order_of(tool));
-        m.bonds[bi].stereo = stereo_of(tool);
-        Some(n)
     }
 
     /// Fusionne la pièce `from` dans `into` ; renvoie le décalage d'indices.
@@ -323,54 +413,13 @@ impl StructuraApp {
                     self.sel.clear();
                 }
             }
-            (Tool::Atom(z), Hover::Atom(pid, a)) => {
-                self.checkpoint();
-                if let Some(pc) = self.doc.piece_mut(pid) {
-                    let at = &mut pc.molecule.atoms[a];
-                    at.z = z;
-                    at.label = None;
-                    at.aromatic = false;
-                    at.explicit_h = None;
-                }
-                self.active = Some(pid);
-            }
             (Tool::Atom(z), Hover::None) => {
                 self.checkpoint();
                 self.new_atom_piece(z, world);
             }
-            (Tool::Bond(bt), Hover::Atom(pid, a)) => {
-                self.checkpoint();
-                self.add_substituent(pid, a, 6, bt);
-                self.active = Some(pid);
-            }
-            (Tool::Bond(bt), Hover::Bond(pid, b)) => {
-                self.checkpoint();
-                if let Some(pc) = self.doc.piece_mut(pid) {
-                    if let Some(bd) = pc.molecule.bonds.get(b).cloned() {
-                        apply_bond_tool(&mut pc.molecule, bd.a, bd.b, bt);
-                    }
-                }
-                self.active = Some(pid);
-            }
             (Tool::Bond(_), Hover::None) => {
                 self.checkpoint();
                 self.new_atom_piece(6, world);
-            }
-            (Tool::Ring(t), Hover::Atom(pid, a)) => {
-                self.checkpoint();
-                if let Some(pc) = self.doc.piece_mut(pid) {
-                    add_ring(&mut pc.molecule, t, Anchor::Atom(a));
-                }
-                self.active = Some(pid);
-            }
-            (Tool::Ring(t), Hover::Bond(pid, b)) => {
-                self.checkpoint();
-                if let Some(pc) = self.doc.piece_mut(pid) {
-                    if let Some(bd) = pc.molecule.bonds.get(b).cloned() {
-                        add_ring(&mut pc.molecule, t, Anchor::Bond(bd.a, bd.b));
-                    }
-                }
-                self.active = Some(pid);
             }
             (Tool::Ring(t), Hover::None) => {
                 self.checkpoint();
@@ -379,13 +428,12 @@ impl StructuraApp {
                 let id = self.doc.add_molecule(m);
                 self.active = Some(id);
             }
-            (Tool::Charge(d), Hover::Atom(pid, a)) => {
-                self.checkpoint();
-                if let Some(pc) = self.doc.piece_mut(pid) {
-                    let at = &mut pc.molecule.atoms[a];
-                    at.charge = (at.charge + d).clamp(-4, 4);
+            (tool, Hover::Atom(pid, _)) | (tool, Hover::Bond(pid, _)) if edit_for(tool, h).is_some() => {
+                if let Some(f) = edit_for(tool, h) {
+                    if self.guarded_edit(pid, f) {
+                        self.active = Some(pid);
+                    }
                 }
-                self.active = Some(pid);
             }
             (Tool::Erase, Hover::Atom(pid, a)) => self.erase_atom(pid, a),
             (Tool::Erase, Hover::Bond(pid, b)) => {
@@ -454,12 +502,10 @@ impl StructuraApp {
             },
             Tool::Atom(_) | Tool::Bond(_) => match h {
                 Hover::Atom(pid, a) => {
-                    self.checkpoint();
                     self.active = Some(pid);
                     self.drag = Drag::BondFromAtom { piece: pid, atom: a };
                 }
                 Hover::None => {
-                    self.checkpoint();
                     self.drag = Drag::BondNew { start: xf.to_world(origin) };
                 }
                 _ => {}
@@ -476,11 +522,27 @@ impl StructuraApp {
             }
             Drag::MoveAtoms => {
                 let sel: Vec<(u64, usize)> = self.sel.iter().copied().collect();
-                for (pid, a) in sel {
+                for &(pid, a) in &sel {
+                    let in_sel = |pp: u64, x: usize| sel.contains(&(pp, x));
                     if let Some(pc) = self.doc.piece_mut(pid) {
-                        if let Some(at) = pc.molecule.atoms.get_mut(a) {
-                            at.pos = at.pos.add(d);
+                        let m = &mut pc.molecule;
+                        let Some((old, za)) = m.atoms.get(a).map(|x| (x.pos, x.z)) else { continue };
+                        let mut np = old.add(d);
+                        // Une liaison ne peut pas s'étirer au-delà de MAX_STRETCH × la somme des rayons
+                        // covalents : on ramène l'atome sur le cercle autorisé autour de son voisin fixe.
+                        for nb in m.neighbors(a) {
+                            if in_sel(pid, nb) {
+                                continue;
+                            }
+                            let Some((c, zb)) = m.atoms.get(nb).map(|x| (x.pos, x.z)) else { continue };
+                            let v = np.sub(c);
+                            let l = v.len();
+                            let max = max_bond_len(za, zb);
+                            if l > max {
+                                np = c.add(v.scale(max / l));
+                            }
                         }
+                        m.atoms[a].pos = np;
                     }
                 }
             }
@@ -518,28 +580,40 @@ impl StructuraApp {
                 let start_world = self.doc.piece(piece).and_then(|pc| pc.molecule.atoms.get(atom)).map(|a| a.pos);
                 match (target, start_world) {
                     (Hover::Atom(p2, a2), Some(_)) if p2 == piece && a2 != atom => {
-                        if let Some(pc) = self.doc.piece_mut(piece) {
-                            let bi = pc.molecule.add_bond(atom, a2, order_of(bt));
-                            pc.molecule.bonds[bi].stereo = stereo_of(bt);
-                        }
+                        self.guarded_edit(piece, move |m| {
+                            let bi = m.add_bond(atom, a2, order_of(bt));
+                            m.bonds[bi].stereo = stereo_of(bt);
+                        });
                     }
                     (Hover::Atom(p2, a2), Some(_)) if p2 != piece => {
-                        if let Some(off) = self.merge_pieces(piece, p2) {
-                            if let Some(pc) = self.doc.piece_mut(piece) {
-                                let bi = pc.molecule.add_bond(atom, a2 + off, order_of(bt));
-                                pc.molecule.bonds[bi].stereo = stereo_of(bt);
+                        let (Some(pa), Some(pb)) = (self.doc.piece(piece), self.doc.piece(p2)) else { return };
+                        let (mut trial, other) = (pa.molecule.clone(), pb.molecule.clone());
+                        let r = trial.try_edit(|m| {
+                            let off = m.merge(&other);
+                            m.add_bond(atom, a2 + off, order_of(bt));
+                        });
+                        match r {
+                            Ok(()) => {
+                                self.checkpoint();
+                                if let Some(off) = self.merge_pieces(piece, p2) {
+                                    if let Some(pc) = self.doc.piece_mut(piece) {
+                                        let bi = pc.molecule.add_bond(atom, a2 + off, order_of(bt));
+                                        pc.molecule.bonds[bi].stereo = stereo_of(bt);
+                                    }
+                                }
                             }
+                            Err(iss) => self.refuse_edit(piece, &iss),
                         }
                     }
                     (_, Some(sw)) => {
                         let sp = xf.to_screen(sw);
                         if sp.distance(p) > 12.0 {
                             let end = snap_end(sw, xf.to_world(p));
-                            if let Some(pc) = self.doc.piece_mut(piece) {
-                                let n = pc.molecule.add_atom(Atom::new(z).at(end.x, end.y));
-                                let bi = pc.molecule.add_bond(atom, n, order_of(bt));
-                                pc.molecule.bonds[bi].stereo = stereo_of(bt);
-                            }
+                            self.guarded_edit(piece, move |m| {
+                                let n = m.add_atom(Atom::new(z).at(end.x, end.y));
+                                let bi = m.add_bond(atom, n, order_of(bt));
+                                m.bonds[bi].stereo = stereo_of(bt);
+                            });
                         }
                     }
                     _ => {}
@@ -559,6 +633,7 @@ impl StructuraApp {
                     let b = m.add_atom(Atom::new(z).at(end.x, end.y));
                     let bi = m.add_bond(a, b, order_of(bt));
                     m.bonds[bi].stereo = stereo_of(bt);
+                    self.checkpoint();
                     let id = self.doc.add_molecule(m);
                     self.active = Some(id);
                 }
@@ -650,15 +725,14 @@ impl StructuraApp {
                 ];
                 for (k, z) in table {
                     if pressed(k) {
-                        self.checkpoint();
-                        if let Some(pc) = self.doc.piece_mut(pid) {
-                            if let Some(at) = pc.molecule.atoms.get_mut(a) {
+                        self.guarded_edit(pid, move |m| {
+                            if let Some(at) = m.atoms.get_mut(a) {
                                 at.z = z;
                                 at.label = None;
                                 at.explicit_h = None;
                                 at.aromatic = false;
                             }
-                        }
+                        });
                         return;
                     }
                 }
@@ -670,22 +744,22 @@ impl StructuraApp {
                     0
                 };
                 if dq != 0 {
-                    self.checkpoint();
-                    if let Some(at) = self.doc.piece_mut(pid).and_then(|pc| pc.molecule.atoms.get_mut(a)) {
-                        at.charge = (at.charge + dq).clamp(-4, 4);
-                    }
+                    self.guarded_edit(pid, move |m| {
+                        if let Some(at) = m.atoms.get_mut(a) {
+                            at.charge = (at.charge + dq).clamp(-4, 4);
+                        }
+                    });
                 }
             }
             Hover::Bond(pid, b) => {
                 for (k, bt) in [(Key::Num1, BondTool::Single), (Key::Num2, BondTool::Double), (Key::Num3, BondTool::Triple)] {
                     if pressed(k) {
-                        self.checkpoint();
-                        if let Some(pc) = self.doc.piece_mut(pid) {
-                            if let Some(bd) = pc.molecule.bonds.get_mut(b) {
+                        self.guarded_edit(pid, move |m| {
+                            if let Some(bd) = m.bonds.get_mut(b) {
                                 bd.order = order_of(bt);
                                 bd.stereo = BondStereo::None;
                             }
-                        }
+                        });
                         return;
                     }
                 }
@@ -928,14 +1002,14 @@ fn unused(_: &Piece) {}
 fn icon_button(ui: &mut Ui, selected: bool, tip: &str, draw: impl FnOnce(&Painter, Rect, Color32)) -> egui::Response {
     let c = theme::colors_of(ui);
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(28.0, 28.0), Sense::click());
-    let hovered = resp.hovered();
+    let hv = ui.ctx().animate_bool_with_time(resp.id.with("hv"), resp.hovered(), 0.12);
+    let pr = ui.ctx().animate_bool_with_time(resp.id.with("pr"), resp.is_pointer_button_down_on(), 0.06);
     let bg = if selected {
-        c.accent.gamma_multiply(0.30)
-    } else if hovered {
-        c.bg_card
+        c.accent.gamma_multiply(0.30 + 0.15 * hv)
     } else {
-        Color32::TRANSPARENT
+        c.bg_card.gamma_multiply(hv * (1.0 - 0.3 * pr))
     };
+    let rect = rect.shrink(1.5 * pr);
     ui.painter().rect_filled(rect, CornerRadius::same(7), bg);
     if selected {
         ui.painter().rect_stroke(rect, CornerRadius::same(7), Stroke::new(1.4, c.accent), StrokeKind::Inside);

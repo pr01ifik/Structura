@@ -1,6 +1,6 @@
 //! Ring perception (SSSR), ring systems and a Hückel aromaticity test.
 use crate::molecule::{AtomId, BondOrder, Molecule};
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeMap, VecDeque};
 
 /// Adjacency list `(neighbor, bond id)` per atom. Invalid or self-referencing bonds are ignored.
 pub fn adjacency_list(m: &Molecule) -> Vec<Vec<(usize, usize)>> {
@@ -78,7 +78,7 @@ pub fn sssr(m: &Molecule) -> Vec<Vec<AtomId>> {
     }
 
     // Candidate cycles (Horton-like): BFS tree from every core atom.
-    let mut candidates: HashMap<Vec<usize>, Vec<usize>> = HashMap::new();
+    let mut candidates: BTreeMap<Vec<usize>, Vec<usize>> = BTreeMap::new();
     for &root in &core {
         let mut dist = vec![usize::MAX; n];
         let mut parent = vec![usize::MAX; n];
@@ -231,7 +231,7 @@ pub fn group_rings(rings: &[Vec<usize>]) -> Vec<Vec<usize>> {
         }
     }
     let mut groups: Vec<Vec<usize>> = Vec::new();
-    let mut idx: HashMap<usize, usize> = HashMap::new();
+    let mut idx: BTreeMap<usize, usize> = BTreeMap::new();
     for i in 0..n {
         let r = find(&mut parent, i);
         let g = *idx.entry(r).or_insert_with(|| {
@@ -313,4 +313,17 @@ pub fn is_aromatic_ring(m: &Molecule, ring: &[AtomId]) -> bool {
         }
     }
     pi >= 2 && pi % 4 == 2
+}
+
+/// Mark atoms of Hückel-aromatic rings as aromatic (Kekulé input such as
+/// PubChem's `C1=CC=CC=C1` becomes recognisably aromatic). Bond orders are
+/// left untouched (Kekulé), so implicit hydrogens are unchanged.
+pub fn perceive_aromaticity(m: &mut Molecule) {
+    let rings = sssr(m);
+    let arom: Vec<Vec<AtomId>> = rings.into_iter().filter(|r| is_aromatic_ring(m, r)).collect();
+    for r in arom {
+        for a in r {
+            m.atoms[a].aromatic = true;
+        }
+    }
 }

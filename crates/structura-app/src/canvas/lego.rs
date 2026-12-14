@@ -215,6 +215,10 @@ impl StructuraApp {
             return;
         }
         match a.assembly().snap(ia, &b.assembly(), ib) {
+            Ok(res) if res.assembly.molecule.valence_issues().len() > a.molecule.valence_issues().len() + b.molecule.valence_issues().len() => {
+                let iss = res.assembly.molecule.valence_issues();
+                self.refuse_edit(pa, &iss);
+            }
             Ok(res) => {
                 self.checkpoint();
                 let pos = self.doc.index_of(pa).unwrap_or(0);
@@ -284,6 +288,19 @@ impl StructuraApp {
                     self.doc.center_piece_on(pid, at);
                     self.active = Some(pid);
                     self.flash.push((pid, self.now));
+                }
+            }
+            DragPayload::Catalog(cid) => {
+                let m = structura_core::library::catalog().iter().find(|e| e.cid == *cid).and_then(|e| e.molecule());
+                match m {
+                    Some(m) => {
+                        self.checkpoint();
+                        let pid = self.doc.add_molecule(m);
+                        self.doc.center_piece_on(pid, at);
+                        self.active = Some(pid);
+                        self.flash.push((pid, self.now));
+                    }
+                    None => self.toast(ToastKind::Warn, crate::i18n::tr("Cette molécule n'a pas pu être lue (analyseur SMILES indisponible ?).")),
                 }
             }
             DragPayload::Named(i) => {

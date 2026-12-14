@@ -491,3 +491,30 @@ fn import_auto_all_formats() {
     let ms = import_auto(ETHANOL_MOL).unwrap();
     assert_eq!(ms[0].formula(), "C2H6O");
 }
+
+#[test]
+fn layout_is_deterministic_for_catalog() {
+    use structura_core::library::catalog;
+    for e in catalog() {
+        let Some(m) = e.molecule() else { continue };
+        let coords = |m: &Molecule| -> Vec<(u64, u64)> {
+            let mut c = m.clone();
+            compute_2d_coords(&mut c);
+            c.atoms.iter().map(|a| (a.pos.x.to_bits(), a.pos.y.to_bits())).collect()
+        };
+        let a = coords(&m);
+        assert_eq!(a, coords(&m), "{}", e.name);
+        assert_eq!(a, coords(&m), "{}", e.name);
+        assert_eq!(sssr(&m), sssr(&m));
+        assert_eq!(to_smiles(&m), to_smiles(&m));
+    }
+}
+
+/// Hash-ordered containers may only be used for lookups in these files, never iterated.
+#[test]
+fn no_hashmap_iteration_in_core_algorithms() {
+    for f in ["src/rings.rs", "src/io/layout.rs"] {
+        let src = std::fs::read_to_string(format!("{}/{}", env!("CARGO_MANIFEST_DIR"), f)).unwrap();
+        assert!(!src.contains("HashMap") && !src.contains("HashSet"), "{f} uses a hash container");
+    }
+}

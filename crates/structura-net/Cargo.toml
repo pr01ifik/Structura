@@ -1,0 +1,11 @@
+[package]
+name = "structura-net"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Online molecule search (PubChem, ChEMBL, ChEBI) for Structura"
+
+[dependencies]
+structura-core = { workspace = true }
+serde_json = { workspace = true }
+ureq = { workspace = true }

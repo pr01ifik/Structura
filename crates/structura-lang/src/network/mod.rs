@@ -65,13 +65,42 @@ pub fn from_outcomes(outcomes: &[ReactionOutcome], initial: &[(String, f64)]) ->
         id
     };
     for (i, o) in outcomes.iter().enumerate() {
-        let (l, r) = match o.equation.split_once("->") {
-            Some((l, r)) => (l, r),
-            None => (o.equation.as_str(), ""),
+        // Parse with the mhchem parser so arrow labels (`->[enzyme][Mg^2+]`) and states
+        // are not mistaken for species; fall back to a plain split.
+        let (lsp, rsp): (Vec<(String, f64)>, Vec<(String, f64)>) = match crate::parse_equation(&o.equation) {
+            Ok(eq) => {
+                let conv = |ts: &[crate::Term]| -> Vec<(String, f64)> {
+                    ts.iter()
+                        .map(|t| {
+                            let n = match &t.state {
+                                Some(st) => t.species.strip_suffix(st.as_str()).unwrap_or(&t.species),
+                                None => &t.species,
+                            };
+                            (n.trim().to_string(), t.coefficient as f64)
+                        })
+                        .collect()
+                };
+                (conv(&eq.reactants), conv(&eq.products))
+            }
+            Err(_) => {
+                let (l, r) = o.equation.split_once("->").unwrap_or((o.equation.as_str(), ""));
+                (
+                    parse_side(l.trim().trim_start_matches("\\ce{")),
+                    parse_side(r.trim().trim_end_matches('}')),
+                )
+            }
         };
-        let (l, r) = (l.trim().trim_start_matches("\\ce{"), r.trim().trim_end_matches('}'));
-        let reactants: Vec<(String, f64)> = parse_side(l).into_iter().map(|(n, c)| (get(&mut net, &n), c)).collect();
-        let rsides = parse_side(r);
+        // Prefer the real product names when the products line up with the right-hand side.
+        let rsp: Vec<(String, f64)> = if rsp.len() == o.products.len() {
+            rsp.into_iter()
+                .zip(&o.products)
+                .map(|((n, c), m)| (if m.name.trim().is_empty() { n } else { m.name.trim().to_string() }, c))
+                .collect()
+        } else {
+            rsp
+        };
+        let reactants: Vec<(String, f64)> = lsp.into_iter().map(|(n, c)| (get(&mut net, &n), c)).collect();
+        let rsides = rsp;
         let mut products = vec![];
         for (j, (n, c)) in rsides.iter().enumerate() {
             let id = get(&mut net, n);
@@ -116,9 +145,43 @@ pub fn from_outcomes(outcomes: &[ReactionOutcome], initial: &[(String, f64)]) ->
         });
     }
     for (n, c) in initial {
-        let id = get(&mut net, n);
+        let existing = net
+            .species
+            .iter()
+            .find(|sp| sp.name == *n || sp.id == *n)
+            .or_else(|| net.species.iter().find(|sp| sp.name.eq_ignore_ascii_case(n) || sp.id.eq_ignore_ascii_case(n)))
+            .map(|sp| sp.id.clone());
+        let id = match existing {
+            Some(id) => id,
+            None => get(&mut net, n),
+        };
         let i = net.species_index(&id).unwrap();
         net.species[i].initial_concentration = *c;
     }
     net
+}
+
+#[cfg(test)]
+mod from_outcomes_tests {
+    use super::*;
+
+    #[test]
+    fn labels_are_not_species() {
+        let o = ReactionOutcome {
+            rule_id: "kinase".into(),
+            rule_name: "Phosphorylation".into(),
+            reactant_indices: vec![0, 1],
+            products: vec![],
+            equation: "\\ce{Glc + ATP ->[hexokinase][Mg^2+] G6P + ADP(aq)}".into(),
+            delta_g_kj: -17.0,
+            activation_kj: 50.0,
+            catalyzed: true,
+            rate_constant: 2.0,
+            k_eq: 100.0,
+            probability: 1.0,
+        };
+        let net = from_outcomes(&[o], &[("glc".into(), 5.0)]);
+        let ids: Vec<&str> = net.species.iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(ids, vec!["Glc", "ATP", "G6P", "ADP"]);
+    }
 }

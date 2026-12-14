@@ -69,6 +69,7 @@ fn finish(mut m: Molecule) -> Molecule {
     if m.bonds.iter().any(|b| b.order == BondOrder::Aromatic) {
         kekulize(&mut m);
     }
+    crate::rings::perceive_aromaticity(&mut m);
     m
 }
 

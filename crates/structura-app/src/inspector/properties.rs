@@ -37,6 +37,12 @@ impl StructuraApp {
             };
             theme::chip(ui, &txt, col.gamma_multiply(0.8));
         });
+        let vi = mol.valence_issues();
+        if !vi.is_empty() {
+            let lang = crate::i18n::get();
+            let tip: Vec<String> = vi.iter().take(6).map(|i| i.message(lang)).collect();
+            theme::chip(ui, crate::i18n::tr("⚠ valence"), c.bad).on_hover_text(tip.join("\n"));
+        }
         let mut rename = name.clone();
         ui.horizontal(|ui| {
             ui.label(theme::dim(ui, crate::i18n::tr("Nom")));

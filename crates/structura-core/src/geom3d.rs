@@ -691,19 +691,22 @@ pub fn embed_3d(m: &Molecule, seed: u64) -> Model3D {
         adjn[b.b].push(b.a);
     }
 
+    let mut best: Option<(f64, f64, Vec<f64>)> = None;
+    for attempt in 0..6usize {
+    let jit = 1.0 + attempt as f64;
     // initial coordinates
     let mut x = vec![0.0f64; 3 * n];
     let ext = {
         let (lo, hi) = mol.bounds();
         (hi.x - lo.x).max(hi.y - lo.y)
     };
-    let degenerate = nh > 1 && ext < 1e-6;
+    let degenerate = nh > 1 && (ext < 1e-6 || attempt >= 4);
     let rad = (nh as f64).cbrt() * 1.5;
     for i in 0..nh {
         let p = if degenerate {
             scale(rng.unit(), rad * (0.5 + 0.5 * rng.sym().abs()))
         } else {
-            [mol.atoms[i].pos.x + 0.05 * rng.sym(), mol.atoms[i].pos.y + 0.05 * rng.sym(), 0.3 * rng.sym()]
+            [mol.atoms[i].pos.x + 0.05 * jit * rng.sym(), mol.atoms[i].pos.y + 0.05 * jit * rng.sym(), 0.3 * jit * rng.sym()]
         };
         x[3 * i..3 * i + 3].copy_from_slice(&p);
     }
@@ -766,12 +769,30 @@ pub fn embed_3d(m: &Molecule, seed: u64) -> Model3D {
 
     let init = x.clone();
     let ff = build_ff(&em, &(0..n).map(|i| get(&x, i)).collect::<Vec<_>>());
-    let steps = 600 + 6 * n.min(1500);
+    let steps = (600 + 6 * n.min(1500)) * (1 + attempt / 2);
     let mut energy = fire(&ff, &mut x, steps);
     if !energy.is_finite() || !finite_all(&x) {
         x = init;
         energy = 0.0;
+        if best.is_none() && attempt == 5 {
+            best = Some((f64::MAX, energy, x.clone()));
+        }
+        continue;
     }
+    let strain = ff
+        .bonds
+        .iter()
+        .map(|&(i, j, r0)| (norm(sub(get(&x, i), get(&x, j))) - r0).abs() / r0)
+        .fold(0.0, f64::max);
+    let score = if strain > 0.08 { 1e6 * strain + energy } else { energy };
+    if best.as_ref().map_or(true, |b| score < b.0) {
+        best = Some((score, energy, x.clone()));
+    }
+    if strain <= 0.08 {
+        break;
+    }
+    }
+    let (_, energy, x) = best.unwrap_or((0.0, 0.0, vec![0.0; 3 * n]));
     finish(&em, &mol, x, energy)
 }
 

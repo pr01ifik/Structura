@@ -236,4 +236,146 @@ pub fn named_smiles(name: &str) -> Option<&'static str> {
         .into_iter()
         .find(|(n, _)| n.eq_ignore_ascii_case(name))
         .map(|(_, smiles)| smiles)
+        .or_else(|| catalog().iter().find(|e| e.name.eq_ignore_ascii_case(name)).map(|e| e.smiles))
+}
+
+// ---------------------------------------------------------------------------
+// Large molecule catalog (~600 entries), structures from PubChem.
+// Data file: crates/structura-core/data/catalog.tsv
+// columns: category \t name \t CID \t formula \t SMILES
+// ---------------------------------------------------------------------------
+
+/// One molecule of the built-in catalog.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatalogEntry {
+    /// Category key (see [`catalog_categories`]).
+    pub category: &'static str,
+    pub name: &'static str,
+    /// PubChem compound id (https://pubchem.ncbi.nlm.nih.gov/compound/{cid}).
+    pub cid: u32,
+    /// Molecular formula as given by PubChem.
+    pub formula: &'static str,
+    pub smiles: &'static str,
+}
+
+impl CatalogEntry {
+    pub fn pubchem_url(&self) -> String {
+        format!("https://pubchem.ncbi.nlm.nih.gov/compound/{}", self.cid)
+    }
+    /// Parse the SMILES and compute 2D coordinates.
+    pub fn molecule(&self) -> Option<crate::Molecule> {
+        let mut m = crate::io::smiles::parse_smiles(self.smiles).ok()?;
+        m.name = self.name.to_string();
+        crate::io::layout::compute_2d_coords(&mut m);
+        Some(m)
+    }
+}
+
+const CATALOG_TSV: &str = include_str!("../data/catalog.tsv");
+
+/// The built-in catalog, parsed once.
+pub fn catalog() -> &'static [CatalogEntry] {
+    static CAT: std::sync::OnceLock<Vec<CatalogEntry>> = std::sync::OnceLock::new();
+    CAT.get_or_init(|| {
+        CATALOG_TSV
+            .lines()
+            .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+            .filter_map(|l| {
+                let mut f = l.split('\t');
+                Some(CatalogEntry {
+                    category: f.next()?,
+                    name: f.next()?,
+                    cid: f.next()?.parse().ok()?,
+                    formula: f.next()?,
+                    smiles: f.next()?,
+                })
+            })
+            .collect()
+    })
+}
+
+/// Category keys in display order.
+pub fn catalog_categories() -> &'static [&'static str] {
+    &[
+        "sugars",
+        "metabolism",
+        "amino_acids",
+        "nucleotides",
+        "vitamins",
+        "neurotransmitters_hormones",
+        "lipids",
+        "drugs",
+        "natural_products",
+        "solvents_reagents",
+        "inorganic",
+    ]
+}
+
+/// Display name of a category.
+pub fn category_label(key: &str, lang: crate::Lang) -> &'static str {
+    use crate::Lang::*;
+    match (key, lang) {
+        ("sugars", En) => "Sugars",
+        ("sugars", Fr) => "Sucres",
+        ("sugars", Es) => "Azúcares",
+        ("metabolism", En) => "Metabolism",
+        ("metabolism", Fr) => "Métabolisme",
+        ("metabolism", Es) => "Metabolismo",
+        ("amino_acids", En) => "Amino acids",
+        ("amino_acids", Fr) => "Acides aminés",
+        ("amino_acids", Es) => "Aminoácidos",
+        ("nucleotides", En) => "Nucleotides & cofactors",
+        ("nucleotides", Fr) => "Nucléotides & cofacteurs",
+        ("nucleotides", Es) => "Nucleótidos y cofactores",
+        ("vitamins", En) => "Vitamins",
+        ("vitamins", Fr) => "Vitamines",
+        ("vitamins", Es) => "Vitaminas",
+        ("neurotransmitters_hormones", En) => "Neurotransmitters & hormones",
+        ("neurotransmitters_hormones", Fr) => "Neurotransmetteurs & hormones",
+        ("neurotransmitters_hormones", Es) => "Neurotransmisores y hormonas",
+        ("lipids", En) => "Lipids & steroids",
+        ("lipids", Fr) => "Lipides & stéroïdes",
+        ("lipids", Es) => "Lípidos y esteroides",
+        ("drugs", En) => "Drugs",
+        ("drugs", Fr) => "Médicaments",
+        ("drugs", Es) => "Fármacos",
+        ("natural_products", En) => "Natural products & aromas",
+        ("natural_products", Fr) => "Produits naturels & arômes",
+        ("natural_products", Es) => "Productos naturales y aromas",
+        ("solvents_reagents", En) => "Solvents & reagents",
+        ("solvents_reagents", Fr) => "Solvants & réactifs",
+        ("solvents_reagents", Es) => "Disolventes y reactivos",
+        ("inorganic", En) => "Inorganic & small molecules",
+        ("inorganic", Fr) => "Inorganique & petites molécules",
+        ("inorganic", Es) => "Inorgánicos y moléculas pequeñas",
+        _ => "Other",
+    }
+}
+
+/// Case-insensitive search over catalog names, formulas and CIDs.
+pub fn search_catalog(query: &str) -> Vec<&'static CatalogEntry> {
+    let q = query.trim().to_lowercase();
+    if q.is_empty() {
+        return catalog().iter().collect();
+    }
+    let mut v: Vec<(u8, &'static CatalogEntry)> = catalog()
+        .iter()
+        .filter_map(|e| {
+            let n = e.name.to_lowercase();
+            let rank = if n == q {
+                0
+            } else if n.starts_with(&q) {
+                1
+            } else if n.contains(&q) {
+                2
+            } else if e.formula.eq_ignore_ascii_case(&q) || e.cid.to_string() == q {
+                3
+            } else {
+                return None;
+            };
+            Some((rank, e))
+        })
+        .collect();
+    v.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.name.len().cmp(&b.1.name.len())));
+    v.into_iter().map(|(_, e)| e).collect()
 }

@@ -8,6 +8,8 @@ mod equation;
 mod i18n;
 mod inspector;
 mod io;
+mod network;
+mod online;
 mod palette;
 mod rich;
 mod theme;

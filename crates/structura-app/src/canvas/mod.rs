@@ -4,7 +4,7 @@ pub mod editor;
 pub mod lego;
 pub mod render;
 
-use egui::{Align2, Color32, CornerRadius, FontId, PointerButton, Pos2, Rect, Sense, Shape, Stroke, Ui};
+use egui::{Align2, Color32, CornerRadius, FontId, PointerButton, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui};
 use std::collections::{HashMap, HashSet};
 use structura_core::Vec2;
 
@@ -338,6 +338,7 @@ impl StructuraApp {
         let c = theme::colors(dark);
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, CornerRadius::ZERO, c.bg_canvas);
+        theme::vignette(&painter, rect, dark);
 
         // grille de points
         if self.opts.grid {
@@ -390,6 +391,12 @@ impl StructuraApp {
         let empty: Vec<usize> = vec![];
         let screen_rect = rect.expand(200.0);
         let mut ids_drawn: Vec<u64> = vec![];
+        let mut preview_bad = self.illegal_preview();
+        if !preview_bad.is_empty() {
+            if let Hover::Atom(p, a) = self.hover {
+                preview_bad.push((p, a));
+            }
+        }
         for piece in &self.doc.pieces {
             if piece.molecule.atoms.is_empty() {
                 continue;
@@ -445,6 +452,21 @@ impl StructuraApp {
                 accent2: c.accent2,
             };
             render::draw_molecule(&painter, xf, &piece.molecule, &opts, &hl);
+            for (_, ai, t) in self.bad_flash.iter().filter(|(p, _, _)| *p == piece.id) {
+                if let Some(at) = piece.molecule.atoms.get(*ai) {
+                    let k = (1.0 - ((self.now - t) / 1.0).clamp(0.0, 1.0)) as f32;
+                    let pos = xf.to_screen(at.pos);
+                    painter.circle_filled(pos, 16.0, c.bad.gamma_multiply(0.45 * k));
+                    painter.circle_stroke(pos, 16.0, Stroke::new(2.0, c.bad.gamma_multiply(k)));
+                }
+            }
+            for (_, ai) in preview_bad.iter().filter(|(p, _)| *p == piece.id) {
+                if let Some(at) = piece.molecule.atoms.get(*ai) {
+                    let pos = xf.to_screen(at.pos);
+                    painter.circle_filled(pos, 15.0, c.bad.gamma_multiply(0.35));
+                    painter.circle_stroke(pos, 15.0, Stroke::new(1.5, c.bad));
+                }
+            }
             if self.mode == Mode::Lego {
                 lego::draw_studs(&painter, xf, piece, &c, self.pending_port, &self.hover, &self.doc, self.now);
             }
@@ -477,6 +499,23 @@ impl StructuraApp {
         }
 
         if self.doc.pieces.iter().all(|p| p.molecule.atoms.is_empty()) {
+            // illustration : hexagone (cycle) + tenon Lego en pointillés
+            let o = rect.center() - egui::vec2(0.0, 90.0);
+            let col = c.accent.gamma_multiply(0.55);
+            let hex: Vec<Pos2> = (0..6).map(|i| {
+                let a = std::f32::consts::TAU * i as f32 / 6.0 + std::f32::consts::FRAC_PI_6;
+                o + egui::vec2(a.cos(), a.sin()) * 34.0
+            }).collect();
+            painter.add(Shape::closed_line(hex.clone(), Stroke::new(3.0, col)));
+            for (i, p) in hex.iter().enumerate() {
+                if i % 2 == 0 {
+                    painter.circle_filled(*p, 4.5, c.accent2.gamma_multiply(0.8));
+                }
+            }
+            painter.add(Shape::circle_stroke(o, 20.0, Stroke::new(1.5, col.gamma_multiply(0.7))));
+            painter.add(Shape::dashed_line(&[o + egui::vec2(60.0, 0.0), o + egui::vec2(100.0, 0.0)], Stroke::new(2.0, c.text_dim.gamma_multiply(0.5)), 5.0, 4.0));
+            painter.rect_stroke(Rect::from_center_size(o + egui::vec2(122.0, 0.0), egui::vec2(36.0, 24.0)), CornerRadius::same(5), Stroke::new(2.0, c.accent2.gamma_multiply(0.7)), StrokeKind::Inside);
+            painter.circle_filled(o + egui::vec2(122.0, -16.0), 5.0, c.accent2.gamma_multiply(0.7));
             painter.text(
                 rect.center(),
                 Align2::CENTER_CENTER,
@@ -498,7 +537,8 @@ impl StructuraApp {
         // boutons de zoom
         let mut fit = false;
         egui::Area::new(egui::Id::unique("zoom_overlay"))
-            .fixed_pos(rect.right_top() + egui::vec2(-168.0, 10.0))
+            .pivot(Align2::RIGHT_TOP)
+            .fixed_pos(rect.right_top() + egui::vec2(-10.0, 10.0))
             .order(egui::Order::Foreground)
             .show(ui.ctx(), |ui| {
                 theme::card(ui).inner_margin(egui::Margin::symmetric(6, 4)).show(ui, |ui| {
