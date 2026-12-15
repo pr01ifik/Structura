@@ -6,6 +6,8 @@
 
 <p align="center"><img src="docs/img/editor.png" alt="Editor de Structura: paleta de moléculas, lienzo 2D, inspector de propiedades y ecuaciones mhchem"></p>
 
+<p align="center"><img src="docs/img/3d.png" width="49%" alt="Vista 3D: modelo de bolas y varillas de la D-glucosa"> <img src="docs/img/lego.png" width="49%" alt="Modo Lego: piezas con puertos tipados"></p>
+
 **Structura** es una aplicación de escritorio multiplataforma (macOS, Windows, Linux) para química, escrita íntegramente en Rust.
 
 - **Moléculas como piezas de Lego.** Cada fragmento lleva *puertos* tipados (nucleófilo, electrófilo, genérico). Dos puertos compatibles encajan: una condensación libera una molécula pequeña (H₂O en un enlace glucosídico, peptídico, éster o fosfoéster). Así se construyen azúcares, aminoácidos y nucleótidos.

@@ -338,6 +338,7 @@ static TABLE: &[(&str, &str, &str)] = &[
     ("Réseau chargé.", "Network loaded.", "Red cargada."),
     ("« {n} » ajouté au canevas.", "“{n}” added to the canvas.", "«{n}» añadido al lienzo."),
     ("SMILES invalide : {e}", "Invalid SMILES: {e}", "SMILES no válido: {e}"),
+    ("↩ Charger", "↩ Load", "↩ Cargar"),
     ("📂 Charger", "📂 Load", "📂 Cargar"),
     ("Glycolyse (phase préparatoire)", "Glycolysis (preparatory phase)", "Glucólisis (fase preparatoria)"),
     ("Exporter Antimony", "Export Antimony", "Exportar Antimony"),

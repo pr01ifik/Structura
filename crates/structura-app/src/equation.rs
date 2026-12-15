@@ -27,9 +27,6 @@ impl Default for EqState {
 
 fn terms_ui(ui: &mut Ui, terms: &[structura_lang::Term], size: f32, color: egui::Color32) {
     for (i, t) in terms.iter().enumerate() {
-        if i > 0 {
-            ui.label(RichText::new("+").size(size).color(color));
-        }
         let mut job = egui::text::LayoutJob::default();
         if t.coefficient > 1 {
             rich::push(&mut job, &format!("{} ", t.coefficient), rich::Sc::Normal, size, color);
@@ -41,7 +38,11 @@ fn terms_ui(ui: &mut Ui, terms: &[structura_lang::Term], size: f32, color: egui:
             sec
         }));
         job.text.push_str(&f.text);
-        ui.label(job);
+        // le « + » fait partie de la même ligne de texte : même ligne de base que l'espèce
+        if i + 1 < terms.len() {
+            rich::push(&mut job, " +", rich::Sc::Normal, size, color);
+        }
+        ui.add(egui::Label::new(job).wrap_mode(egui::TextWrapMode::Extend));
     }
 }
 
@@ -152,13 +153,15 @@ impl StructuraApp {
 
         ui.horizontal(|ui| {
             ui.label(RichText::new(crate::i18n::tr("mhchem")).monospace().color(c.accent));
-            let te = ui.add(
+            ui.add(
                 egui::TextEdit::singleline(&mut self.eq.input)
                     .hint_text(r"\ce{2H2 + O2 -> 2H2O}")
                     .font(egui::TextStyle::Monospace)
-                    .desired_width((ui.available_width() - 330.0).max(200.0)),
+                    .desired_width(ui.available_width()),
             );
-            let _ = te;
+        });
+        ui.add_space(2.0);
+        ui.horizontal_wrapped(|ui| {
             if ui.button(crate::i18n::tr("⚖ Équilibrer")).clicked() {
                 match &parsed {
                     Ok(eq) => {
@@ -287,22 +290,20 @@ impl StructuraApp {
                     ui.label(theme::dim(ui, crate::i18n::tr("Aucune équation enregistrée. Utilisez « Garder ».")));
                 }
                 for (i, s) in self.eq.saved.iter().enumerate() {
-                    theme::card(ui).inner_margin(egui::Margin::symmetric(8, 6)).show(ui, |ui| {
+                    theme::card(ui).inner_margin(egui::Margin::symmetric(10, 8)).show(ui, |ui| {
+                        ui.set_min_width(ui.available_width());
+                        render_mhchem(ui, s, 18.0);
+                        ui.add_space(4.0);
                         ui.horizontal(|ui| {
-                            ui.vertical(|ui| {
-                                ui.set_max_width((ui.available_width() - 90.0).max(100.0));
-                                render_mhchem(ui, s, 17.0);
-                            });
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if ui.small_button("✕").on_hover_text(crate::i18n::tr("Supprimer")).clicked() {
-                                    remove = Some(i);
-                                }
-                                if ui.small_button("↩").on_hover_text(crate::i18n::tr("Charger dans l'éditeur")).clicked() {
-                                    load = Some(s.clone());
-                                }
-                            });
+                            if ui.small_button(crate::i18n::tr("↩ Charger")).on_hover_text(crate::i18n::tr("Charger dans l'éditeur")).clicked() {
+                                load = Some(s.clone());
+                            }
+                            if ui.small_button("×").on_hover_text(crate::i18n::tr("Supprimer")).clicked() {
+                                remove = Some(i);
+                            }
                         });
                     });
+                    ui.add_space(4.0);
                 }
             });
         });

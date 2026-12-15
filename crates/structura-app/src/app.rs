@@ -948,7 +948,7 @@ impl StructuraApp {
             ui.selectable_value(&mut self.bottom_tab, BottomTab::Script, crate::i18n::tr("⌨ Script"));
             ui.selectable_value(&mut self.bottom_tab, BottomTab::Network, crate::i18n::tr("🕸 Réseau"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.small_button("✕").on_hover_text(crate::i18n::tr("Masquer le panneau")).clicked() {
+                if ui.small_button("×").on_hover_text(crate::i18n::tr("Masquer le panneau")).clicked() {
                     self.show_bottom = false;
                 }
             });

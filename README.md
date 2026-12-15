@@ -6,6 +6,8 @@
 
 <p align="center"><img src="docs/img/editor.png" alt="Structura editor: molecule palette, 2D canvas, properties inspector and mhchem equations"></p>
 
+<p align="center"><img src="docs/img/3d.png" width="49%" alt="3D view: ball-and-stick model of D-glucose"> <img src="docs/img/lego.png" width="49%" alt="Lego mode: bricks with typed ports"></p>
+
 **Structura** is a cross-platform desktop chemistry application (macOS, Windows, Linux) written entirely in Rust.
 
 - **Molecules as Lego bricks.** Each fragment carries typed *ports* (nucleophile, electrophile, generic). Two compatible ports snap together: a condensation releases a small molecule (H₂O for a glycosidic, peptide, ester or phosphoester bond). Sugars, amino acids and nucleotides are built this way.
