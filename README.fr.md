@@ -2,6 +2,10 @@
 
 [English](README.md) · **Français** · [Español](README.es.md)
 
+<p align="center"><img src="docs/img/icon.png" width="128" alt="Structura"></p>
+
+<p align="center"><img src="docs/img/editor.png" alt="Éditeur Structura : palette de molécules, canevas 2D, inspecteur de propriétés et équations mhchem"></p>
+
 **Structura** est une application de bureau écrite entièrement en Rust, multiplateforme (macOS, Windows, Linux), pour la chimie.
 
 - **Des molécules comme des briques Lego.** Chaque fragment porte des *ports* typés (nucléophile, électrophile, générique). Deux ports compatibles s'assemblent : une condensation libère une petite molécule (H₂O pour une liaison glycosidique, peptidique, ester ou phosphoester). Les sucres, acides aminés et nucléotides se construisent ainsi.
