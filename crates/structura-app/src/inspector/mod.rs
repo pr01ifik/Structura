@@ -35,6 +35,24 @@ pub struct SimRow {
     pub count: u64,
 }
 
+/// Lecture des événements de réaction sur le canevas.
+pub struct SimPlay {
+    /// Événement affiché.
+    pub idx: usize,
+    pub playing: bool,
+    /// Événements par seconde.
+    pub speed: f32,
+    pub acc: f32,
+    /// Carte du canevas réduite à sa barre de lecture.
+    pub collapsed: bool,
+}
+
+impl Default for SimPlay {
+    fn default() -> Self {
+        Self { idx: 0, playing: false, speed: 1.5, acc: 0.0, collapsed: false }
+    }
+}
+
 pub struct PropsCache {
     pub piece: u64,
     pub hash: u64,
@@ -67,6 +85,9 @@ pub struct InspectorState {
     pub sim_result: Option<SimResult>,
     pub sim_rx: Option<std::sync::mpsc::Receiver<SimResult>>,
     pub sim_error: Option<String>,
+    pub sim_play: SimPlay,
+    /// (pièce du canevas, espèce de la simulation) pour les espèces initiales.
+    pub sim_piece_species: Vec<(u64, usize)>,
     pub known_enzymes: Option<Vec<String>>,
 }
 
@@ -89,6 +110,8 @@ impl Default for InspectorState {
             sim_cfg: SimConfig::default(),
             sim_result: None,
             sim_rx: None,
+            sim_play: SimPlay::default(),
+            sim_piece_species: vec![],
             sim_error: None,
             known_enzymes: None,
         }

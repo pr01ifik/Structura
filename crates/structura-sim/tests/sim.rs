@@ -712,3 +712,37 @@ fn reversible_rules_get_a_reverse_twin() {
     assert_eq!(rev.rule.delta_g0, -10.0);
     assert_eq!(set.to_text().matches("[iso").count(), 1);
 }
+
+// ---------------------------------------------------------------- événements de liaison
+
+fn events_of(initial: Vec<(Molecule, u64)>, enz: &[&str]) -> SimResult {
+    let sp: Vec<Species> = initial.into_iter().map(|(molecule, count)| Species { molecule, count }).collect();
+    let cfg = SimConfig { max_time_s: 50.0, samples: 20, ..Default::default() };
+    simulate(&sp, &env_with(enz), &cfg)
+}
+
+#[test]
+fn hexokinase_event_breaks_one_bond_and_forms_one() {
+    let res = events_of(vec![(glucose(), 200), (atp(), 200)], &["hexokinase", "glucokinase"]);
+    let e = res.events.iter().find(|e| e.rule_id == "glc_hexokinase").expect("hexokinase event");
+    assert!(e.diff.mapped);
+    assert_eq!(e.diff.broken.len(), 1, "{:?}", e.diff);
+    assert_eq!(e.diff.formed.len(), 1, "{:?}", e.diff);
+    assert!(e.diff.changed.is_empty(), "{:?}", e.diff);
+    // the broken bond is in ATP (slot 1 : phosphoanhydride P–O), the formed one links glucose O to ATP's P
+    let (a, b) = e.diff.broken[0];
+    assert_eq!(a.0, b.0);
+    let (x, y) = e.diff.formed[0];
+    assert_ne!(x.0, y.0, "la nouvelle liaison relie les deux réactifs");
+    assert_eq!(e.reactants.len(), 2);
+    assert_eq!(e.products.len(), 2);
+}
+
+#[test]
+fn smirks_events_trace_atoms() {
+    let res = events_of(vec![(glucose(), 300)], &[]);
+    let open = res.events.iter().find(|e| e.rule_id == "hemiacetal_opening").expect("opening");
+    assert!(open.diff.mapped);
+    assert_eq!(open.diff.broken.len(), 1);
+    assert!(open.diff.formed.is_empty());
+}

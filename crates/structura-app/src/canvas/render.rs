@@ -555,3 +555,38 @@ pub fn draw_thumbnail(painter: &Painter, rect: Rect, m: &Molecule, dark: bool, b
     let painter = painter.with_clip_rect(rect);
     draw_molecule(&painter, &xf, m, &opts, &Hl::default());
 }
+
+/// Marque posée sur une liaison (ou entre deux atomes) d'une miniature.
+pub struct BondMark {
+    pub a: usize,
+    pub b: usize,
+    pub color: Color32,
+    pub dashed: bool,
+}
+
+/// Miniature avec liaisons surlignées et atomes cerclés (lecture des réactions).
+pub fn draw_marked_thumbnail(painter: &Painter, rect: Rect, m: &Molecule, dark: bool, bond: Color32, marks: &[BondMark], rings: &[(usize, Color32)]) {
+    if m.atoms.is_empty() {
+        return;
+    }
+    let (lo, hi) = m.bounds();
+    let xf = Xf::fit(rect, lo, hi, 8.0, 30.0);
+    let painter = painter.with_clip_rect(rect.expand(2.0));
+    let opts = RenderOpts { dark, bond_color: bond, ..Default::default() };
+    draw_molecule(&painter, &xf, m, &opts, &Hl::default());
+    for mk in marks {
+        let (Some(a), Some(b)) = (m.atoms.get(mk.a), m.atoms.get(mk.b)) else { continue };
+        let (pa, pb) = (xf.to_screen(a.pos), xf.to_screen(b.pos));
+        let st = Stroke::new(3.2, mk.color);
+        if mk.dashed {
+            painter.add(Shape::dashed_line(&[pa, pb], st, 5.0, 3.0));
+        } else {
+            painter.line_segment([pa, pb], st);
+        }
+    }
+    for (i, col) in rings {
+        if let Some(a) = m.atoms.get(*i) {
+            painter.circle_stroke(xf.to_screen(a.pos), 8.0, Stroke::new(2.0, *col));
+        }
+    }
+}

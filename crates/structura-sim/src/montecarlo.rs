@@ -6,6 +6,7 @@
 //! homodimerisation a = k·n(n−1)/(2·N_A·V). New species are added dynamically when a
 //! reaction first produces them; predictions are cached per reactant combination.
 use crate::env::Environment;
+use crate::events::{bond_diff, infer_tags, tag_reactants, untag, BondDiff};
 use crate::groups::canonical_key;
 use crate::reactions::predict;
 use rand::rngs::StdRng;
@@ -45,21 +46,55 @@ impl Default for SimConfig {
 pub struct SimResult {
     /// Names (formula or molecule name) of all species, including produced ones.
     pub species: Vec<String>,
+    /// The molecule of every species (same order as `species`; atom indices used by `events`).
+    pub molecules: Vec<Molecule>,
     /// Sampled times, s.
     pub times: Vec<f64>,
     /// counts[sample][species]
     pub counts: Vec<Vec<u64>>,
     /// Number of times each reaction fired, keyed by rule id.
     pub firings: Vec<(String, u64)>,
+    /// Individual reaction events in time order (capped at [`MAX_EVENTS`]).
+    pub events: Vec<SimEvent>,
+    /// True when more events happened than were recorded.
+    pub events_truncated: bool,
+}
+
+/// Maximum number of reaction events kept for playback.
+pub const MAX_EVENTS: usize = 20_000;
+
+/// One firing of a reaction channel.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimEvent {
+    /// Simulated time, s.
+    pub t: f64,
+    pub rule_id: String,
+    pub rule_name: String,
+    /// mhchem-style equation of the channel.
+    pub equation: String,
+    /// Species indices (into `SimResult::species`) of the consumed molecules, in reaction order.
+    pub reactants: Vec<usize>,
+    /// Species indices of the products (`usize::MAX` when the species cap was reached).
+    pub products: Vec<usize>,
+    /// Bond changes (atom indices refer to the species' molecules).
+    pub diff: BondDiff,
 }
 
 const N_A: f64 = 6.022_140_76e23;
 
-struct Rxn {
-    reactants: Vec<usize>,
+#[derive(Clone)]
+struct Chan {
     products: Vec<(String, Molecule)>,
     k: f64,
     rule_id: String,
+    rule_name: String,
+    equation: String,
+    diff: BondDiff,
+}
+
+struct Rxn {
+    reactants: Vec<usize>,
+    chan: Chan,
 }
 
 struct Network<'a> {
@@ -71,7 +106,7 @@ struct Network<'a> {
     processed: Vec<bool>,
     rxns: Vec<Rxn>,
     /// predictions cached per (key, key) pair (second key empty for unary)
-    cache: HashMap<(String, String), Vec<(Vec<usize>, Vec<(String, Molecule)>, f64, String)>>,
+    cache: HashMap<(String, String), Vec<Chan>>,
 }
 
 impl<'a> Network<'a> {
@@ -90,9 +125,8 @@ impl<'a> Network<'a> {
         Some(i)
     }
 
-    /// Cached channels for the combination (`a`) or (`a`,`b`): (local reactant positions,
-    /// products with keys, k, rule id).
-    fn channels(&mut self, a: usize, b: Option<usize>) -> Vec<(Vec<usize>, Vec<(String, Molecule)>, f64, String)> {
+    /// Cached channels for the combination (`a`) or (`a`,`b`).
+    fn channels(&mut self, a: usize, b: Option<usize>) -> Vec<Chan> {
         let ck = (self.keys[a].clone(), b.map(|x| self.keys[x].clone()).unwrap_or_default());
         if let Some(c) = self.cache.get(&ck) {
             return c.clone();
@@ -102,7 +136,8 @@ impl<'a> Network<'a> {
             None => vec![self.mols[a].clone()],
         };
         let want = mols.len();
-        let res: Vec<_> = predict(&mols, self.env)
+        let tagged = tag_reactants(&mols);
+        let res: Vec<Chan> = predict(&tagged, self.env)
             .into_iter()
             .filter(|o| o.reactant_indices.len() == want && o.rate_constant >= self.cfg.min_rate)
             .filter(|o| want == 1 || {
@@ -111,8 +146,22 @@ impl<'a> Network<'a> {
                 r == vec![0, 1]
             })
             .map(|o| {
-                let prods = o.products.iter().map(|p| (canonical_key(p), p.clone())).collect();
-                (o.reactant_indices, prods, o.rate_constant, o.rule_id)
+                let mut products = o.products.clone();
+                let mut diff = bond_diff(&tagged, &products);
+                if !diff.mapped {
+                    // curated step: infer the atom correspondence from common substructures
+                    infer_tags(&tagged, &mut products);
+                    diff = bond_diff(&tagged, &products);
+                }
+                let prods = products
+                    .iter()
+                    .map(|p| {
+                        let mut p = p.clone();
+                        untag(&mut p);
+                        (canonical_key(&p), p)
+                    })
+                    .collect();
+                Chan { products: prods, k: o.rate_constant, rule_id: o.rule_id, rule_name: o.rule_name, equation: o.equation, diff }
             })
             .collect();
         self.cache.insert(ck, res.clone());
@@ -126,17 +175,14 @@ impl<'a> Network<'a> {
         }
         self.processed[s] = true;
         let partners: Vec<usize> = (0..self.mols.len()).filter(|&t| self.processed[t]).collect();
-        for (r, p, k, id) in self.channels(s, None) {
-            let _ = r;
-            self.rxns.push(Rxn { reactants: vec![s], products: p, k, rule_id: id });
+        for chan in self.channels(s, None) {
+            self.rxns.push(Rxn { reactants: vec![s], chan });
         }
         for t in partners {
             // channel reactant order refers to the (a,b) call order
             let (a, b) = if t == s { (s, s) } else { (s, t) };
-            for (r, p, k, id) in self.channels(a, Some(b)) {
-                // map reactant positions back to species ids (roles matter for the products only)
-                let _ = r;
-                self.rxns.push(Rxn { reactants: vec![a, b], products: p, k, rule_id: id });
+            for chan in self.channels(a, Some(b)) {
+                self.rxns.push(Rxn { reactants: vec![a, b], chan });
             }
         }
     }
@@ -144,12 +190,12 @@ impl<'a> Network<'a> {
     fn propensity(&self, r: &Rxn, counts: &[u64]) -> f64 {
         let nv = N_A * self.cfg.volume_l;
         match r.reactants.as_slice() {
-            [a] => r.k * counts[*a] as f64,
+            [a] => r.chan.k * counts[*a] as f64,
             [a, b] if a == b => {
                 let n = counts[*a] as f64;
-                r.k * n * (n - 1.0).max(0.0) / (2.0 * nv)
+                r.chan.k * n * (n - 1.0).max(0.0) / (2.0 * nv)
             }
-            [a, b] => r.k * counts[*a] as f64 * counts[*b] as f64 / nv,
+            [a, b] => r.chan.k * counts[*a] as f64 * counts[*b] as f64 / nv,
             _ => 0.0,
         }
     }
@@ -182,6 +228,8 @@ pub fn simulate(initial: &[Species], env: &Environment, cfg: &SimConfig) -> SimR
     let mut rows: Vec<Vec<u64>> = Vec::with_capacity(nsamp);
     let mut firings: HashMap<String, u64> = HashMap::new();
     let mut order: Vec<String> = vec![];
+    let mut events: Vec<SimEvent> = vec![];
+    let mut events_truncated = false;
     let mut t = 0.0;
     let mut next_sample = 0usize;
     let mut steps = 0usize;
@@ -215,15 +263,19 @@ pub fn simulate(initial: &[Species], env: &Environment, cfg: &SimConfig) -> SimR
             }
         }
         let reactants = net.rxns[chosen].reactants.clone();
-        let rule_id = net.rxns[chosen].rule_id.clone();
-        let products = net.rxns[chosen].products.clone();
+        let chan = net.rxns[chosen].chan.clone();
+        let rule_id = chan.rule_id.clone();
+        let products = chan.products.clone();
         for &r in &reactants {
             counts[r] = counts[r].saturating_sub(1);
         }
         let mut new_species = vec![];
+        let mut product_ids = vec![];
         for (key, mol) in products {
             let before = net.mols.len();
-            if let Some(i) = net.add_species(&mol, key) {
+            let added = net.add_species(&mol, key);
+            product_ids.push(added.unwrap_or(usize::MAX));
+            if let Some(i) = added {
                 if i >= counts.len() {
                     counts.resize(i + 1, 0);
                 }
@@ -235,6 +287,19 @@ pub fn simulate(initial: &[Species], env: &Environment, cfg: &SimConfig) -> SimR
         }
         for i in new_species {
             net.process(i);
+        }
+        if events.len() < MAX_EVENTS {
+            events.push(SimEvent {
+                t,
+                rule_id: rule_id.clone(),
+                rule_name: chan.rule_name,
+                equation: chan.equation,
+                reactants: reactants.clone(),
+                products: product_ids,
+                diff: chan.diff,
+            });
+        } else {
+            events_truncated = true;
         }
         if !firings.contains_key(&rule_id) {
             order.push(rule_id.clone());
@@ -253,8 +318,11 @@ pub fn simulate(initial: &[Species], env: &Environment, cfg: &SimConfig) -> SimR
     }
     SimResult {
         species: net.mols.iter().map(species_name).collect(),
+        molecules: net.mols.clone(),
         times,
         counts: rows,
         firings: order.into_iter().map(|k| { let v = firings[&k]; (k, v) }).collect(),
+        events,
+        events_truncated,
     }
 }

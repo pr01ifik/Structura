@@ -404,8 +404,7 @@ impl Smirks {
         let mut nm = Molecule::new("");
         for i in 0..total {
             if !deleted[i] {
-                let mut a = w.atoms[i].clone();
-                a.map = 0;
+                let a = w.atoms[i].clone();
                 newid[i] = nm.add_atom(a);
             }
         }

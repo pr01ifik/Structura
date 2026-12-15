@@ -487,6 +487,9 @@ impl StructuraApp {
             }
         }
         let _ = ids_drawn;
+        if self.inspector.tab == crate::inspector::Tab::Simulation {
+            self.paint_sim_event(&painter, xf);
+        }
 
         // aperçu de dessin / marquee / port en attente
         self.paint_drag_preview(&painter, xf, ptr, &c);
@@ -533,7 +536,58 @@ impl StructuraApp {
         }
     }
 
+    /// Surligne sur les molécules du canevas les liaisons de l'événement de simulation affiché.
+    fn paint_sim_event(&self, painter: &egui::Painter, xf: &render::Xf) {
+        let Some(e) = self.current_sim_event() else { return };
+        let Some(res) = &self.inspector.sim_result else { return };
+        let pulse = ((self.now * 5.0).sin() * 0.5 + 0.5) as f32;
+        // position écran d'un atome d'un réactif (slot, atome) s'il est sur le canevas
+        let locate = |slot: usize, atom: usize| -> Option<egui::Pos2> {
+            let sp = *e.reactants.get(slot)?;
+            let (pid, _) = self.inspector.sim_piece_species.iter().find(|(_, s)| *s == sp)?;
+            let piece = self.doc.piece(*pid)?;
+            if piece.molecule.atoms.len() != res.molecules.get(sp)?.atoms.len() {
+                return None;
+            }
+            piece.molecule.atoms.get(atom).map(|a| xf.to_screen(a.pos))
+        };
+        let green = egui::Color32::from_rgb(34, 197, 94);
+        let red = egui::Color32::from_rgb(239, 68, 68);
+        let amber = egui::Color32::from_rgb(245, 158, 11);
+        let width = 3.0 + 2.0 * pulse;
+        let line = |a: (usize, usize), b: (usize, usize), col: egui::Color32, dashed: bool| {
+            if let (Some(pa), Some(pb)) = (locate(a.0, a.1), locate(b.0, b.1)) {
+                let st = Stroke::new(width, col);
+                if dashed {
+                    painter.add(Shape::dashed_line(&[pa, pb], st, 8.0, 5.0));
+                } else {
+                    painter.line_segment([pa, pb], st);
+                }
+            }
+        };
+        for &(a, b) in &e.diff.broken {
+            line(a, b, red, true);
+        }
+        for &(a, b) in &e.diff.changed {
+            line(a, b, amber, false);
+        }
+        for &(a, b) in &e.diff.formed {
+            line(a, b, green, true);
+        }
+        let formed_atoms: Vec<(usize, usize)> = e.diff.formed.iter().flat_map(|&(a, b)| [a, b]).collect();
+        for at in e.diff.atoms() {
+            if let Some(p) = locate(at.0, at.1) {
+                let col = if formed_atoms.contains(&at) { green } else { red };
+                painter.circle_stroke(p, 13.0 + 3.0 * pulse, Stroke::new(2.0, col));
+            }
+        }
+    }
+
     fn canvas_overlays(&mut self, ui: &mut Ui, rect: Rect) {
+        if self.inspector.tab == crate::inspector::Tab::Simulation && self.sim_event_count() > 0 {
+            self.advance_sim_play(ui.ctx());
+            self.sim_event_card(ui, rect);
+        }
         // boutons de zoom
         let mut fit = false;
         egui::Area::new(egui::Id::unique("zoom_overlay"))

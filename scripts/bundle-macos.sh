@@ -7,6 +7,7 @@ APP=target/release/bundle/Structura.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp target/release/structura "$APP/Contents/MacOS/structura"
+cp assets/Structura.icns "$APP/Contents/Resources/Structura.icns"
 VERSION=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -16,6 +17,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>Structura</string>
   <key>CFBundleIdentifier</key><string>org.structura.app</string>
   <key>CFBundleExecutable</key><string>structura</string>
+  <key>CFBundleIconFile</key><string>Structura</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>

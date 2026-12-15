@@ -6,6 +6,7 @@
 
 pub mod chem;
 pub mod env;
+pub mod events;
 pub mod groups;
 pub mod interactions;
 pub mod montecarlo;
@@ -17,7 +18,8 @@ pub mod smiles_lite;
 pub use env::Environment;
 pub use groups::{canonical_key, detect_groups, FunctionalGroup, GroupKind};
 pub use interactions::{analyze_pair, intramolecular, Interaction, InteractionKind, InteractionReport};
-pub use montecarlo::{simulate, Species, SimConfig, SimResult};
+pub use events::{BondDiff, RAtom};
+pub use montecarlo::{simulate, SimEvent, Species, SimConfig, SimResult};
 pub use properties::Descriptors;
 pub use reactions::{builtin_rules, predict, predict_with, rule_description, rule_name, ReactionOutcome, ReactionRule};
 

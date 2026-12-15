@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23365e"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#22d3c5" stop-opacity=".30"/><stop offset="1" stop-color="#22d3c5" stop-opacity="0"/></radialGradient>
+<radialGradient id="t" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#9ff7ee"/><stop offset=".45" stop-color="#22d3c5"/><stop offset="1" stop-color="#0b7f86"/></radialGradient>
+<radialGradient id="o" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffd2a1"/><stop offset=".45" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></radialGradient>
+<linearGradient id="bd" gradientUnits="userSpaceOnUse" x1="300" y1="300" x2="720" y2="720"><stop offset="0" stop-color="#e6f4ff"/><stop offset="1" stop-color="#8fb3d9"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".45"/></filter>
+<filter id="bsh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".35"/></filter>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+<rect x="104" y="104" width="816" height="816" rx="181" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="4"/>
+<g stroke="url(#bd)" stroke-width="36" stroke-linecap="round" filter="url(#bsh)"><line x1="512.0" y1="277.0" x2="715.5" y2="394.5"/><line x1="715.5" y1="394.5" x2="715.5" y2="629.5"/><line x1="715.5" y1="629.5" x2="512.0" y2="747.0"/><line x1="512.0" y1="747.0" x2="308.5" y2="629.5"/><line x1="308.5" y1="629.5" x2="308.5" y2="394.5"/><line x1="308.5" y1="394.5" x2="512.0" y2="277.0"/></g>
+<g stroke="#22d3c5" stroke-opacity=".9" stroke-width="18" stroke-linecap="round"><line x1="548.6" y1="338.1" x2="644.3" y2="393.3"/><line x1="644.3" y1="630.7" x2="548.6" y2="685.9"/><line x1="343.1" y1="567.2" x2="343.1" y2="456.8"/></g>
+<circle cx="512.0" cy="277.0" r="66" fill="url(#o)" filter="url(#sh)"/><ellipse cx="492.2" cy="251.9" rx="23.8" ry="14.5" fill="#fff" opacity=".55" transform="rotate(-30 492.2 251.9)"/><circle cx="715.5" cy="394.5" r="56" fill="url(#t)" filter="url(#sh)"/><ellipse cx="698.7" cy="373.2" rx="20.2" ry="12.3" fill="#fff" opacity=".55" transform="rotate(-30 698.7 373.2)"/><circle cx="715.5" cy="629.5" r="56" fill="url(#t)" filter="url(#sh)"/><ellipse cx="698.7" cy="608.2" rx="20.2" ry="12.3" fill="#fff" opacity=".55" transform="rotate(-30 698.7 608.2)"/><circle cx="512.0" cy="747.0" r="56" fill="url(#t)" filter="url(#sh)"/><ellipse cx="495.2" cy="725.7" rx="20.2" ry="12.3" fill="#fff" opacity=".55" transform="rotate(-30 495.2 725.7)"/><circle cx="308.5" cy="629.5" r="56" fill="url(#t)" filter="url(#sh)"/><ellipse cx="291.7" cy="608.2" rx="20.2" ry="12.3" fill="#fff" opacity=".55" transform="rotate(-30 291.7 608.2)"/><circle cx="308.5" cy="394.5" r="56" fill="url(#t)" filter="url(#sh)"/><ellipse cx="291.7" cy="373.2" rx="20.2" ry="12.3" fill="#fff" opacity=".55" transform="rotate(-30 291.7 373.2)"/>
+</svg>
