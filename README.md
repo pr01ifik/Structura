@@ -1,56 +1,58 @@
 # Structura
 
-**Structura** est une application de bureau écrite entièrement en Rust, multiplateforme (macOS, Windows, Linux), pour la chimie.
+[English](README.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-- **Des molécules comme des briques Lego.** Chaque fragment porte des *ports* typés (nucléophile, électrophile, générique). Deux ports compatibles s'assemblent : une condensation libère une petite molécule (H₂O pour une liaison glycosidique, peptidique, ester ou phosphoester). Les sucres, acides aminés et nucléotides se construisent ainsi.
-- **Une vue 3D et une édition sûre.** Un modèle 3D tout-atomes est calculé et minimisé, puis exporté en XYZ ou PDB. Les éditeurs refusent les modifications qui violeraient la valence (carbone pentavalent, hydrogène divalent, oxygène neutre trivalent...).
-- **Des effets probabilistes.** Structura estime les interactions intra- et intermoléculaires (liaisons hydrogène, ponts salins, Van der Waals, empilement π, effet hydrophobe) par des probabilités de Boltzmann, et classe les réactions possibles selon leur probabilité, à partir d'énergies d'activation et de constantes d'Eyring/Arrhenius.
-- **Des règles de réaction éditables.** Les règles sont écrites en SMIRKS dans un fichier texte (`crates/structura-sim/rules/biochem.rules`), avec des noms en anglais, français et espagnol.
-- **Des réseaux réactionnels.** Les modèles Antimony et SBML sont chargés, simulés en ODE (déterministe) ou par SSA (Gillespie, stochastique), et exportés.
-- **Un catalogue de 611 molécules** (acides aminés, médicaments, sucres, lipides, nucléotides, vitamines...) issu de PubChem, et une **recherche en ligne** dans PubChem, ChEMBL et ChEBI.
-- **Des équations en mhchem.** Les équations s'écrivent en syntaxe LaTeX `mhchem` (`\ce{...}`), sont équilibrées automatiquement et rendues en LaTeX, Unicode ou texte enrichi.
-- **Un import depuis Marvin JS et les autres éditeurs.** Structura lit le MRV (XML), le MOL/SDF et le SMILES, par fichier, par glisser-déposer ou par le presse-papiers. Ketcher, ChemDraw, JSME et PubChem fonctionnent de la même façon.
-- **Le langage Structura-Pipe.** Un langage de script ligne par ligne pour assembler des molécules, prédire des réactions et lancer des simulations, avec un opérateur pipe : `x | f(args)` équivaut à `f(x, args)`.
-- **Trois langues.** L'interface est disponible en anglais (par défaut), en français et en espagnol.
+**Structura** is a cross-platform desktop chemistry application (macOS, Windows, Linux) written entirely in Rust.
 
-Voir [docs/USER_GUIDE.md](docs/USER_GUIDE.md) pour le guide d'utilisation, [docs/LANGUAGE.md](docs/LANGUAGE.md) pour la référence du langage et [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) pour la conception.
+- **Molecules as Lego bricks.** Each fragment carries typed *ports* (nucleophile, electrophile, generic). Two compatible ports snap together: a condensation releases a small molecule (H₂O for a glycosidic, peptide, ester or phosphoester bond). Sugars, amino acids and nucleotides are built this way.
+- **A 3D view and safe editing.** A full all-atom 3D model is computed and minimized, then exported to XYZ or PDB. The editors refuse edits that would violate valence (pentavalent carbon, divalent hydrogen, trivalent neutral oxygen...).
+- **Probabilistic effects.** Structura estimates intra- and intermolecular interactions (hydrogen bonds, salt bridges, Van der Waals, π-stacking, hydrophobic effect) with Boltzmann probabilities, and ranks possible reactions by probability using activation energies and Eyring/Arrhenius rate constants.
+- **Editable reaction rules.** Rules are written in SMIRKS in a text file (`crates/structura-sim/rules/biochem.rules`), with names in English, French and Spanish.
+- **Reaction networks.** Antimony and SBML models are loaded, simulated with ODEs (deterministic) or SSA (Gillespie, stochastic), and exported.
+- **A catalog of 611 molecules** (amino acids, drugs, sugars, lipids, nucleotides, vitamins...) from PubChem, and **online search** in PubChem, ChEMBL and ChEBI.
+- **mhchem equations.** Equations are written in LaTeX `mhchem` syntax (`\ce{...}`), automatically balanced, and rendered as LaTeX, Unicode or rich text.
+- **Import from Marvin JS and other editors.** Structura reads MRV (XML), MOL/SDF and SMILES, from a file, by drag and drop or from the clipboard. Ketcher, ChemDraw, JSME and PubChem work the same way.
+- **The Structura-Pipe language.** A line-by-line scripting language to assemble molecules, predict reactions and run simulations, with a pipe operator: `x | f(args)` is equivalent to `f(x, args)`.
+- **Three languages.** The interface is available in English (default), French and Spanish.
 
-> **Statut.** Le projet est en cours de développement.
+See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for the user guide, [docs/LANGUAGE.md](docs/LANGUAGE.md) for the language reference and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
 
-## Pourquoi ces formats
+> **Status.** The project is under development.
 
-Structura utilise des standards existants plutôt que d'inventer un langage de chimie :
+## Why these formats
 
-| usage | standard |
+Structura uses existing standards instead of inventing a chemistry language:
+
+| purpose | standard |
 |---|---|
-| afficher et saisir les équations | mhchem (`\ce{...}`) |
-| stocker et copier les structures | SMILES |
-| écrire les règles de réaction | SMIRKS |
-| échanger et simuler les réseaux cinétiques | Antimony / SBML |
-| échanger les structures avec d'autres logiciels | MOL/SDF, MRV, XYZ, PDB |
+| display and enter equations | mhchem (`\ce{...}`) |
+| store and copy structures | SMILES |
+| write reaction rules | SMIRKS |
+| exchange and simulate kinetic networks | Antimony / SBML |
+| exchange structures with other software | MOL/SDF, MRV, XYZ, PDB |
 
-Structura-Pipe ne fait que relier ces standards entre eux : il appelle les fonctions correspondantes et affiche les résultats.
+Structura-Pipe only links these standards together: it calls the corresponding functions and displays the results.
 
 ## Architecture
 
-Le projet est un espace de travail Cargo. Le cœur ne dépend pas de l'interface, et la même logique sert la GUI et la ligne de commande.
+The project is a Cargo workspace. The core does not depend on the interface, and the same logic serves the GUI and the command line.
 
-| crate | rôle | dépend de |
+| crate | role | depends on |
 |---|---|---|
-| `structura-core` | graphe moléculaire, tableau périodique, briques Lego (`Brick`, `Port`, `Assembly::snap`), perception des cycles, formats (SMILES, MOL/SDF, MRV), coordonnées 2D, modèle 3D (`geom3d`, export XYZ/PDB), contrôle de valence, SMARTS/SMIRKS, bibliothèque de briques, catalogue de 611 molécules, langues (`Lang`) | — |
-| `structura-sim` | descripteurs, groupes fonctionnels, interactions non covalentes, règles de réaction (`RuleSet`, fichier `rules/biochem.rules`), cinétique Eyring/Arrhenius, simulation de Gillespie | core |
-| `structura-lang` | équations mhchem (analyse, équilibrage, rendu), langage Structura-Pipe, réseaux réactionnels Antimony/SBML (ODE et SSA) | core, sim |
-| `structura-net` | recherche et récupération en ligne : PubChem, ChEMBL, ChEBI (nom, formule, similarité, sous-structure) | core |
-| `structura-app` | interface graphique egui/eframe, binaire `structura` | tous |
-| `structura-cli` | interface en ligne de commande, binaire `structura-cli` | tous |
+| `structura-core` | molecular graph, periodic table, Lego bricks (`Brick`, `Port`, `Assembly::snap`), ring perception, formats (SMILES, MOL/SDF, MRV), 2D coordinates, 3D model (`geom3d`, XYZ/PDB export), valence checking, SMARTS/SMIRKS, brick library, 611-molecule catalog, languages (`Lang`) | — |
+| `structura-sim` | descriptors, functional groups, non-covalent interactions, reaction rules (`RuleSet`, `rules/biochem.rules`), Eyring/Arrhenius kinetics, Gillespie simulation | core |
+| `structura-lang` | mhchem equations (parsing, balancing, rendering), Structura-Pipe language, Antimony/SBML reaction networks (ODE and SSA) | core, sim |
+| `structura-net` | online search and retrieval: PubChem, ChEMBL, ChEBI (name, formula, similarity, substructure) | core |
+| `structura-app` | egui/eframe graphical interface, `structura` binary | all |
+| `structura-cli` | command-line interface, `structura-cli` binary | all |
 
-## Compilation
+## Building
 
-Il faut une toolchain Rust récente, installée avec [rustup](https://rustup.rs). La CI compile et teste le projet sur macOS, Windows et Linux.
+You need a recent Rust toolchain, installed with [rustup](https://rustup.rs). CI builds and tests the project on macOS, Windows and Linux.
 
 ### macOS
 
-Aucune dépendance système supplémentaire n'est nécessaire. Installez les outils de ligne de commande Xcode si ce n'est pas déjà fait :
+No extra system dependency is needed. Install the Xcode command line tools if you haven't already:
 
 ```sh
 xcode-select --install
@@ -58,11 +60,11 @@ xcode-select --install
 
 ### Windows
 
-Installez les outils de compilation Visual Studio (charge de travail « Développement desktop en C++ »), requis par la cible par défaut `x86_64-pc-windows-msvc` de rustup.
+Install the Visual Studio build tools ("Desktop development with C++" workload), required by rustup's default `x86_64-pc-windows-msvc` target.
 
 ### Linux (Debian, Ubuntu)
 
-Installez les bibliothèques requises par eframe (fenêtrage) et rfd (boîtes de dialogue de fichiers) :
+Install the libraries required by eframe (windowing) and rfd (file dialogs):
 
 ```sh
 sudo apt-get update
@@ -72,29 +74,29 @@ sudo apt-get install -y \
   libwayland-dev libxkbcommon-x11-dev pkg-config
 ```
 
-### Lancer l'interface graphique
+### Run the GUI
 
 ```sh
 cargo run --release
 ```
 
-Le workspace ne contient qu'un seul binaire par défaut (`structura-app`), donc la commande ci-dessus lance la GUI. Le binaire produit est `target/release/structura`.
+The workspace has a single default binary (`structura-app`), so the command above launches the GUI. The resulting binary is `target/release/structura`.
 
-### Lancer la ligne de commande
+### Run the command line
 
 ```sh
 cargo run --release -p structura-cli -- run examples/glycolysis.sp
 ```
 
-Sous-commandes : `run <fichier.sp>`, `info`, `convert`, `balance`, `predict`. Lancer `cargo run --release -p structura-cli -- help` pour l'aide complète.
+Subcommands: `run <file.sp>`, `info`, `convert`, `balance`, `predict`. Run `cargo run --release -p structura-cli -- help` for full help.
 
-### Paquet macOS (.app)
+### macOS bundle (.app)
 
 ```sh
 scripts/bundle-macos.sh
 ```
 
-Le script compile la GUI et crée `target/release/bundle/Structura.app`, avec un `Info.plist` (macOS 11 minimum) et une signature ad hoc.
+The script builds the GUI and creates `target/release/bundle/Structura.app`, with an `Info.plist` (macOS 11 minimum) and an ad hoc signature.
 
 ### Tests
 
@@ -103,43 +105,43 @@ cargo build --release
 cargo test --workspace
 ```
 
-## Utilisation rapide
+## Quick start
 
-1. Lancer l'interface graphique (commande ci-dessus).
-2. Ouvrir `examples/ethanol.mrv` par glisser-déposer : l'éthanol apparaît en 2D.
-3. Ouvrir l'onglet **Propriétés** de l'inspecteur pour la formule et la masse molaire, et passer en mode **3D** pour voir le modèle.
-4. Dans l'éditeur d'équations, saisir `C2H5OH + O2 -> CO2 + H2O` et cliquer sur **Équilibrer** : `C2H5OH + 3 O2 -> 2 CO2 + 3 H2O`.
-5. Dans la console, exécuter `examples/lego_peptide.sp` pour assembler le tripeptide Gly-Ala-Ser par liaisons peptidiques.
-6. Dans l'onglet **Réseau**, charger `examples/glycolysis.ant` pour simuler la phase préparatoire de la glycolyse.
+1. Launch the GUI (command above).
+2. Open `examples/ethanol.mrv` by drag and drop: ethanol appears in 2D.
+3. Open the **Properties** tab of the inspector for the formula and molar mass, and switch to **3D** mode to see the model.
+4. In the equation editor, type `C2H5OH + O2 -> CO2 + H2O` and click **Balance**: `C2H5OH + 3 O2 -> 2 CO2 + 3 H2O`.
+5. In the console, run `examples/lego_peptide.sp` to assemble the Gly-Ala-Ser tripeptide through peptide bonds.
+6. In the **Network** tab, load `examples/glycolysis.ant` to simulate the preparatory phase of glycolysis.
 
-Les exemples du dépôt :
+Examples in the repository:
 
-| fichier | contenu |
+| file | content |
 |---|---|
-| `examples/glycolysis.sp` | phase préparatoire de la glycolyse (étapes 1 à 4) |
-| `examples/glycolysis.ant` | modèle Antimony de la glycolyse (cinétique de Michaelis-Menten) |
-| `examples/network.sp` | chargement, simulation ODE et SSA, export SBML |
-| `examples/lego_peptide.sp` | tripeptide Gly-Ala-Ser |
-| `examples/disaccharides.sp` | maltose, lactose, saccharose |
-| `examples/balancing.sp` | équations mhchem et équilibrage, dont redox |
-| `examples/interactions.sp` | interactions glucose–eau et pont salin selon le pH |
-| `examples/glucose.mol`, `examples/ethanol.mrv`, `examples/glycolysis.smi` | fichiers d'import |
+| `examples/glycolysis.sp` | preparatory phase of glycolysis (steps 1 to 4) |
+| `examples/glycolysis.ant` | Antimony model of glycolysis (Michaelis-Menten kinetics) |
+| `examples/network.sp` | loading, ODE and SSA simulation, SBML export |
+| `examples/lego_peptide.sp` | Gly-Ala-Ser tripeptide |
+| `examples/disaccharides.sp` | maltose, lactose, sucrose |
+| `examples/balancing.sp` | mhchem equations and balancing, including redox |
+| `examples/interactions.sp` | glucose–water interactions and pH-dependent salt bridge |
+| `examples/glucose.mol`, `examples/ethanol.mrv`, `examples/glycolysis.smi` | import files |
 
-## Recherche en ligne et confidentialité
+## Online search and privacy
 
-L'onglet **En ligne** de la palette interroge PubChem, ChEMBL et ChEBI. Seul le texte saisi (nom, formule, SMILES pour la similarité ou la sous-structure) est envoyé à ces services publics, ainsi que le numéro CID de la molécule choisie pour la récupérer. Aucune autre donnée de l'utilisateur ni du document n'est transmise. Les requêtes portent le nom « Structura/0.1 » dans leur en-tête et PubChem est limité à 5 requêtes par seconde.
+The **Online** tab of the palette queries PubChem, ChEMBL and ChEBI. Only the text you type (name, formula, SMILES for similarity or substructure) is sent to these public services, along with the CID of the molecule you pick in order to fetch it. No other user or document data is transmitted. Requests carry the name "Structura/0.1" in their header and PubChem is limited to 5 requests per second.
 
-Les structures du catalogue proviennent de **PubChem (NCBI)**. Les données PubChem sont dans le domaine public ; leur source doit néanmoins être citée : « Structures from PubChem (https://pubchem.ncbi.nlm.nih.gov) ». ChEMBL et ChEBI ont leurs propres conditions d'utilisation, à consulter sur leurs sites.
+Catalog structures come from **PubChem (NCBI)**. PubChem data is in the public domain; its source should nonetheless be cited: "Structures from PubChem (https://pubchem.ncbi.nlm.nih.gov)". ChEMBL and ChEBI have their own terms of use, available on their websites.
 
-## Intégration continue
+## Continuous integration
 
-- `.github/workflows/ci.yml` : tests (`cargo test --workspace`) et build release sur Ubuntu, macOS et Windows, à chaque push et pull request ;
-- `.github/workflows/release.yml` : à chaque tag `v*`, compile le binaire `structura` pour Linux x86_64, Windows x86_64, macOS Apple Silicon et macOS Intel, puis publie les archives dans la release GitHub.
+- `.github/workflows/ci.yml`: tests (`cargo test --workspace`) and release build on Ubuntu, macOS and Windows, on every push and pull request;
+- `.github/workflows/release.yml`: on every `v*` tag, builds the `structura` binary for Linux x86_64, Windows x86_64, macOS Apple Silicon and macOS Intel, then publishes the archives to the GitHub release.
 
-## Licence
+## License
 
-Structura est distribué sous licence **MIT** ou **Apache-2.0**, au choix. Voir [LICENSE-MIT](LICENSE-MIT) et [LICENSE-APACHE](LICENSE-APACHE).
+Structura is distributed under the **MIT** or **Apache-2.0** license, at your option. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
-## Crédits
+## Credits
 
-L'architecture de Structura (un cœur headless, un crate de langage à pipe, une CLI et une interface par-dessus) s'inspire de [Sculta](https://github.com/wrong-nebula/sculta), un noyau de CAO écrit en Rust. Aucun code de Sculta n'est réutilisé : tout est écrit à partir de zéro.
+Structura's architecture (a headless core, a pipe-language crate, a CLI and a GUI on top) is inspired by [Sculta](https://github.com/wrong-nebula/sculta), a CAD kernel written in Rust. No Sculta code is reused: everything is written from scratch.
